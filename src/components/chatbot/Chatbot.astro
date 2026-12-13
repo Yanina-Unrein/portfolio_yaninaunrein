@@ -1,0 +1,844 @@
+---
+/**
+ * Mini chatbot del portfolio. No usa ningún servicio externo: responde con una
+ * base de conocimiento generada en build desde el mismo contenido del sitio
+ * (content.ts y projects.ts), así que siempre está al día con el portfolio.
+ */
+import { content, experience, stackGroups, SITE, type Lang } from '@/data/content';
+import { projects, pick } from '@/data/projects';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const base = lang === 'es' ? '' : '/en';
+const c = content[lang];
+
+const ui = {
+  es: {
+    phrases: [
+      '¿Querés saber más sobre mí? 😊',
+      '¡Hola! Preguntame lo que quieras 👋',
+      'Chusmeate mis proyectos, te espero 👀',
+      '¿Buscás una dev frontend? Soy yo 😄',
+      '¿Sabías que también hago apps con React Native? 📱',
+      'Angular, React, Next.js… ¿cuál te interesa? ⚡',
+      '¿Querés ver mi CV? Preguntame 📄',
+      'Estoy acá si tenés alguna duda 💬',
+      'Contame qué estás construyendo ✨',
+    ],
+    title: 'Preguntame sobre Yanina',
+    open: 'Abrir chat',
+    close: 'Cerrar chat',
+    placeholder: 'Escribí tu pregunta…',
+    send: 'Enviar',
+    welcome:
+      '¡Hola! 👋 Soy la asistente virtual de Yanina. Preguntame por su experiencia, proyectos, tecnologías, estudios o cómo contactarla.',
+    fallback:
+      'No tengo esa información. Probá con alguna de las preguntas rápidas o escribile directamente a',
+    quickLabel: 'Preguntas rápidas',
+    quick: [
+      '¿Qué experiencia tiene?',
+      '¿Qué tecnologías maneja?',
+      '¿Qué proyectos hizo?',
+      '¿Qué estudió?',
+      '¿Cómo la contacto?',
+    ],
+    stack: 'Tecnologías',
+    role: 'Rol',
+    where: 'La usó en',
+    inProjects: 'Proyectos',
+    yes: 'Sí, Yanina trabaja con {t}.',
+    general: 'Forma parte de su stack general.',
+    jobsIntro: 'Esta es su trayectoria, de la más reciente a la más antigua. Podés preguntarme por cada empresa.',
+    projectsIntro: 'Estos son sus proyectos destacados. Preguntame por cualquiera para ver el detalle.',
+    moreProjects: 'Ver todos los proyectos',
+    viewCase: 'Ver proyecto',
+    code: 'Código',
+    demo: 'Demo',
+    contact: 'Podés escribirle o encontrarla acá:',
+    cv: 'Podés descargar su CV acá:',
+    cvLabel: 'Descargar CV',
+    skillsIntro: 'Estas son las tecnologías con las que trabaja:',
+    studiesIntro: 'Su formación:',
+    about:
+      'Yanina es desarrolladora frontend y mobile con más de 3 años de experiencia. Hoy trabaja en AUSA con Angular, React, Next.js, Astro y React Native, y tiene base fullstack con Node.js, NestJS y Spring Boot. Terminó la Tecnicatura en Desarrollo Web de la UNER en noviembre de 2026.',
+  },
+  en: {
+    phrases: [
+      'Want to know more about me? 😊',
+      "Hi! Ask me anything 👋",
+      'Take a peek at my projects, I\'ll wait 👀',
+      'Looking for a frontend dev? That\'s me 😄',
+      'Did you know I also build React Native apps? 📱',
+      'Angular, React, Next.js… which one do you need? ⚡',
+      'Want to see my résumé? Just ask 📄',
+      "I'm here if you have any questions 💬",
+      'Tell me what you are building ✨',
+    ],
+    title: 'Ask me about Yanina',
+    open: 'Open chat',
+    close: 'Close chat',
+    placeholder: 'Type your question…',
+    send: 'Send',
+    welcome:
+      "Hi! 👋 I'm Yanina's virtual assistant. Ask me about her experience, projects, technologies, education or how to contact her.",
+    fallback:
+      "I don't have that information. Try one of the quick questions or write to her directly at",
+    quickLabel: 'Quick questions',
+    quick: [
+      'What is her experience?',
+      'What technologies does she use?',
+      'What projects has she built?',
+      'What did she study?',
+      'How can I contact her?',
+    ],
+    stack: 'Technologies',
+    role: 'Role',
+    where: 'Used at',
+    inProjects: 'Projects',
+    yes: 'Yes, Yanina works with {t}.',
+    general: "It's part of her general stack.",
+    jobsIntro: 'This is her career, from the most recent to the oldest. You can ask me about each company.',
+    projectsIntro: 'These are her featured projects. Ask me about any of them for details.',
+    moreProjects: 'See all projects',
+    viewCase: 'View project',
+    code: 'Code',
+    demo: 'Demo',
+    contact: 'You can write to her or find her here:',
+    cv: 'You can download her résumé here:',
+    cvLabel: 'Download résumé',
+    skillsIntro: 'These are the technologies she works with:',
+    studiesIntro: 'Her education:',
+    about:
+      "Yanina is a frontend and mobile developer with over 3 years of experience. She currently works at AUSA with Angular, React, Next.js, Astro and React Native, and has a fullstack foundation with Node.js, NestJS and Spring Boot. She completed the Web Development associate degree at UNER in November 2026.",
+  },
+}[lang];
+
+const jobAliases: Record<string, string[]> = {
+  ausa: ['ausa', 'autopistas'],
+  epidata: ['epidata'],
+  publissoft: ['publissoft'],
+  freelance: ['freelance', 'juana manso', 'ilk', 'goigro'],
+};
+
+const GENERIC = new Set(['api', 'app', 'portfolio', 'clone', 'tracker', 'de', 'la', 'el']);
+
+const kb = {
+  ui,
+  base,
+  email: SITE.email,
+  jobs: experience[lang].map((j) => ({
+    keys: jobAliases[j.id] ?? [j.company.toLowerCase()],
+    role: j.role,
+    company: j.company,
+    period: j.period + (j.current ? ` — ${c.experience.present}` : ''),
+    summary: j.summary ?? '',
+    bullets: j.bullets,
+    items: (j.items ?? []).map((i) => ({ title: i.title, text: i.text, url: i.url ?? '' })),
+    stack: j.stack,
+  })),
+  projects: projects.map((p) => ({
+    title: p.title,
+    keys: p.title
+      .toLowerCase()
+      .split(/[^a-z0-9áéíóúñ]+/)
+      .filter((w) => w.length >= 3 && !GENERIC.has(w)),
+    tagline: pick(p.tagline, lang),
+    role: pick(p.role, lang),
+    stack: p.stack,
+    href: `${base}/projects/${p.slug}`,
+    github: p.github ?? '',
+    url: p.url ?? '',
+    featured: p.kind === 'featured',
+  })),
+  skills: stackGroups[lang],
+  studies: c.about.studies,
+  links: { github: SITE.github, linkedin: SITE.linkedin, cv: SITE.cv[lang] },
+};
+const kbJson = JSON.stringify(kb).replace(/</g, '\\u003c');
+---
+
+<button
+  id="cb-toggle"
+  class="cb-toggle"
+  type="button"
+  aria-expanded="false"
+  aria-controls="cb-panel"
+  aria-label={ui.open}
+>
+  <img src="/img/boti.webp" alt="" width="256" height="256" decoding="async" />
+</button>
+
+<button id="cb-popup" class="cb-popup" type="button" hidden></button>
+
+<section id="cb-panel" class="cb-panel" role="dialog" aria-label={ui.title} hidden>
+  <header class="cb-head">
+    <img class="cb-avatar" src="/img/boti.webp" alt="" width="40" height="40" decoding="async" />
+    <h2 class="cb-title">{ui.title}</h2>
+    <button id="cb-close" class="cb-x" type="button" aria-label={ui.close}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+    </button>
+  </header>
+
+  <div id="cb-messages" class="cb-messages" aria-live="polite"></div>
+
+  <div class="cb-quick" role="group" aria-label={ui.quickLabel} id="cb-quick"></div>
+
+  <form id="cb-form" class="cb-form" autocomplete="off">
+    <label for="cb-input" class="sr-only">{ui.placeholder}</label>
+    <input id="cb-input" type="text" maxlength="300" placeholder={ui.placeholder} />
+    <button type="submit" class="cb-send" aria-label={ui.send}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+    </button>
+  </form>
+</section>
+
+<script type="application/json" id="cb-kb" set:html={kbJson} is:inline></script>
+
+<script>
+  interface Job {
+    keys: string[];
+    role: string;
+    company: string;
+    period: string;
+    summary: string;
+    bullets: string[];
+    items: { title: string; text: string; url: string }[];
+    stack: string[];
+  }
+  interface Proj {
+    title: string;
+    keys: string[];
+    tagline: string;
+    role: string;
+    stack: string[];
+    href: string;
+    github: string;
+    url: string;
+    featured: boolean;
+  }
+  interface KB {
+    ui: Record<string, any>;
+    base: string;
+    email: string;
+    jobs: Job[];
+    projects: Proj[];
+    skills: { title: string; items: string[] }[];
+    studies: { title: string; place: string; period: string }[];
+    links: { github: string; linkedin: string; cv: string };
+  }
+  type Link = { label: string; href: string; ext?: boolean };
+  type Block =
+    | { t: 'p'; text: string }
+    | { t: 'h'; text: string }
+    | { t: 'ul'; items: string[] }
+    | { t: 'chips'; items: string[] }
+    | { t: 'links'; links: Link[] };
+
+  const raw = document.getElementById('cb-kb')?.textContent ?? '{}';
+  const kb = JSON.parse(raw) as KB;
+  const ui = kb.ui;
+
+  const toggle = document.getElementById('cb-toggle') as HTMLButtonElement;
+  const panel = document.getElementById('cb-panel') as HTMLElement;
+  const closeBtn = document.getElementById('cb-close') as HTMLButtonElement;
+  const popup = document.getElementById('cb-popup') as HTMLElement;
+  const msgs = document.getElementById('cb-messages') as HTMLElement;
+  const quick = document.getElementById('cb-quick') as HTMLElement;
+  const form = document.getElementById('cb-form') as HTMLFormElement;
+  const input = document.getElementById('cb-input') as HTMLInputElement;
+
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const word = (q: string, alias: string) =>
+    new RegExp(`(^|[^a-z0-9])${esc(norm(alias))}(?![a-z0-9])`).test(q);
+  const any = (q: string, stems: string[]) => stems.some((s) => q.includes(s));
+
+  /* ---------- Respuestas ---------- */
+  const about = (): Block[] => [{ t: 'p', text: ui.about }];
+
+  const allJobs = (): Block[] => [
+    { t: 'p', text: ui.jobsIntro },
+    {
+      t: 'ul',
+      items: kb.jobs.map((j) => `${j.role} — ${j.company} (${j.period})`),
+    },
+  ];
+
+  const oneJob = (j: Job): Block[] => {
+    const out: Block[] = [
+      { t: 'h', text: `${j.role} — ${j.company}` },
+      { t: 'p', text: j.period },
+    ];
+    if (j.summary) out.push({ t: 'p', text: j.summary });
+    if (j.bullets.length) out.push({ t: 'ul', items: j.bullets.slice(0, 6) });
+    if (j.items.length) {
+      out.push({ t: 'ul', items: j.items.map((i) => `${i.title}: ${i.text}`) });
+      const links = j.items.filter((i) => i.url).map((i) => ({ label: i.title, href: i.url, ext: true }));
+      if (links.length) out.push({ t: 'links', links });
+    }
+    out.push({ t: 'p', text: `${ui.stack}:` }, { t: 'chips', items: j.stack });
+    return out;
+  };
+
+  const projectList = (): Block[] => [
+    { t: 'p', text: ui.projectsIntro },
+    { t: 'ul', items: kb.projects.filter((p) => p.featured).map((p) => `${p.title}: ${p.tagline}`) },
+    { t: 'links', links: [{ label: ui.moreProjects, href: `${kb.base}/#proyectos` }] },
+  ];
+
+  const oneProject = (p: Proj): Block[] => {
+    const links: Link[] = [{ label: ui.viewCase, href: p.href }];
+    if (p.url) links.push({ label: ui.demo, href: p.url, ext: true });
+    if (p.github) links.push({ label: ui.code, href: p.github, ext: true });
+    return [
+      { t: 'h', text: p.title },
+      { t: 'p', text: p.tagline },
+      { t: 'p', text: `${ui.role}: ${p.role}` },
+      { t: 'chips', items: p.stack },
+      { t: 'links', links },
+    ];
+  };
+
+  const skills = (): Block[] => [
+    { t: 'p', text: ui.skillsIntro },
+    ...kb.skills.flatMap<Block>((g) => [{ t: 'p', text: `${g.title}:` }, { t: 'chips', items: g.items }]),
+  ];
+
+  const education = (): Block[] => [
+    { t: 'p', text: ui.studiesIntro },
+    { t: 'ul', items: kb.studies.map((s) => `${s.title} — ${s.place} (${s.period})`) },
+  ];
+
+  const contact = (): Block[] => [
+    { t: 'p', text: ui.contact },
+    {
+      t: 'links',
+      links: [
+        { label: kb.email, href: `mailto:${kb.email}` },
+        { label: 'LinkedIn', href: kb.links.linkedin, ext: true },
+        { label: 'GitHub', href: kb.links.github, ext: true },
+      ],
+    },
+  ];
+
+  const cv = (): Block[] => [
+    { t: 'p', text: ui.cv },
+    { t: 'links', links: [{ label: ui.cvLabel, href: kb.links.cv }] },
+  ];
+
+  // Tecnologías conocidas, con alias para encontrarlas dentro de una frase
+  const techNames = Array.from(new Set(kb.skills.flatMap((g) => g.items)));
+  const aliasesOf = (t: string) =>
+    Array.from(new Set([t, t.replace(/\.js$/i, ''), t.replace(/\s+/g, ''), t.replace(/\s+/g, '-')]));
+
+  const techAnswer = (tech: string): Block[] => {
+    const lower = tech.toLowerCase();
+    const jobs = kb.jobs.filter((j) => j.stack.some((s) => s.toLowerCase() === lower)).map((j) => j.company);
+    const projs = kb.projects.filter((p) => p.stack.some((s) => s.toLowerCase() === lower)).map((p) => p.title);
+    const out: Block[] = [{ t: 'p', text: String(ui.yes).replace('{t}', tech) }];
+    if (jobs.length) out.push({ t: 'p', text: `${ui.where}: ${jobs.join(', ')}.` });
+    if (projs.length) out.push({ t: 'p', text: `${ui.inProjects}: ${projs.slice(0, 5).join(', ')}.` });
+    if (!jobs.length && !projs.length) out.push({ t: 'p', text: ui.general });
+    return out;
+  };
+
+  const answer = (raw: string): Block[] => {
+    const q = norm(raw).trim();
+
+    if (any(q, ['cv', 'curricul', 'resume', 'descargar', 'download'])) return cv();
+    if (any(q, ['contact', 'email', 'mail', 'correo', 'linkedin', 'escrib', 'reach', 'hire', 'contrat', 'disponib', 'availab', 'hablar', 'talk to']))
+      return contact();
+
+    const job = kb.jobs.find((j) => j.keys.some((k) => word(q, k)));
+    if (job) return oneJob(job);
+
+    const proj = kb.projects.find((p) => p.keys.some((k) => word(q, k)));
+    if (proj) return oneProject(proj);
+
+    // Tecnología puntual: gana la coincidencia más larga ("react native" antes que "react")
+    let best = '';
+    for (const t of techNames) {
+      if (aliasesOf(t).some((a) => word(q, a)) && t.length > best.length) best = t;
+    }
+    if (best) return techAnswer(best);
+
+    if (any(q, ['proyect', 'project', 'portfolio', 'github', 'repositor', 'codigo', 'aplicacion', 'demo'])) return projectList();
+    if (any(q, ['estudi', 'educaci', 'formaci', 'universi', 'uner', 'tecnicatura', 'titulo', 'politecnico', 'study', 'studies', 'education', 'degree', 'school', 'graduat', 'egres', 'cursos', 'courses']))
+      return education();
+    if (any(q, ['experien', 'trabaj', 'laboral', 'trayector', 'carrera', 'empresa', 'puestos', 'roles', 'career', 'jobs', 'compan', 'employ', 'work']))
+      return allJobs();
+    if (any(q, ['tecnolog', 'stack', 'skill', 'habilidad', 'herramient', 'lenguaj', 'framework', 'tools', 'languages', 'manej', 'que sabe', 'que usa', 'what does she', 'use']))
+      return skills();
+    if (any(q, ['hola', 'buenas', 'hello', 'hey', 'quien', 'who ', 'sobre ella', 'sobre yanina', 'about', 'presenta', 'bio', 'cuenta', 'tell me', 'describ']) || /^(hi|hola)\b/.test(q))
+      return about();
+
+    return [
+      { t: 'p', text: ui.fallback },
+      { t: 'links', links: [{ label: kb.email, href: `mailto:${kb.email}` }] },
+    ];
+  };
+
+  /* ---------- Render ---------- */
+  const h = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+
+  const renderBlocks = (bubble: HTMLElement, blocks: Block[]) => {
+    for (const b of blocks) {
+      if (b.t === 'p') bubble.append(h('p', 'cb-p', b.text));
+      else if (b.t === 'h') bubble.append(h('p', 'cb-h', b.text));
+      else if (b.t === 'ul') {
+        const ul = h('ul', 'cb-ul');
+        b.items.forEach((i) => ul.append(h('li', undefined, i)));
+        bubble.append(ul);
+      } else if (b.t === 'chips') {
+        const row = h('div', 'cb-chips');
+        b.items.forEach((i) => row.append(h('span', 'cb-chip', i)));
+        bubble.append(row);
+      } else if (b.t === 'links') {
+        const row = h('div', 'cb-links');
+        b.links.forEach((l) => {
+          const a = h('a', 'cb-link', l.label);
+          a.href = l.href;
+          if (l.ext) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+          row.append(a);
+        });
+        bubble.append(row);
+      }
+    }
+  };
+
+  const scroll = () => (msgs.scrollTop = msgs.scrollHeight);
+
+  const addUser = (text: string) => {
+    msgs.append(h('div', 'cb-msg cb-user', text));
+    scroll();
+  };
+  const addBot = (blocks: Block[]) => {
+    const bubble = h('div', 'cb-msg cb-bot');
+    renderBlocks(bubble, blocks);
+    msgs.append(bubble);
+    scroll();
+  };
+
+  const ask = (text: string) => {
+    const t = text.trim();
+    if (!t) return;
+    addUser(t);
+    const typing = h('div', 'cb-msg cb-bot cb-typing');
+    typing.append(h('span'), h('span'), h('span'));
+    typing.setAttribute('aria-label', '…');
+    msgs.append(typing);
+    scroll();
+    window.setTimeout(() => {
+      typing.remove();
+      addBot(answer(t));
+    }, 420);
+  };
+
+  const buildQuick = () => {
+    quick.replaceChildren();
+    (ui.quick as string[]).forEach((q) => {
+      const b = h('button', 'cb-q', q);
+      b.type = 'button';
+      b.addEventListener('click', () => ask(q));
+      quick.append(b);
+    });
+  };
+
+  /* ---------- Abrir / cerrar ---------- */
+  let started = false;
+  const setOpen = (open: boolean) => {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-label', open ? ui.close : ui.open);
+    popup.hidden = true;
+    if (!open && typeof schedule === 'function') schedule();
+    if (open) {
+      if (!started) {
+        started = true;
+        buildQuick();
+        addBot([{ t: 'p', text: ui.welcome }]);
+      }
+      window.setTimeout(() => input.focus(), 50);
+    }
+  };
+
+  toggle.addEventListener('click', () => setOpen(panel.hidden));
+  closeBtn.addEventListener('click', () => {
+    setOpen(false);
+    toggle.focus();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = input.value;
+    input.value = '';
+    ask(v);
+  });
+
+  // Globito con frases aleatorias mientras el chat está cerrado
+  const phrases = ui.phrases as string[];
+  let lastPhrase = -1;
+  let showTimer = 0;
+  let hideTimer = 0;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const pickPhrase = () => {
+    let i = Math.floor(Math.random() * phrases.length);
+    if (phrases.length > 1 && i === lastPhrase) i = (i + 1) % phrases.length;
+    lastPhrase = i;
+    return phrases[i];
+  };
+  const hidePopup = () => {
+    popup.hidden = true;
+    window.clearTimeout(hideTimer);
+  };
+  const showPopup = () => {
+    if (!panel.hidden || document.hidden) return schedule();
+    popup.textContent = pickPhrase();
+    popup.hidden = false;
+    popup.classList.remove('is-in');
+    // reinicia la animación de entrada
+    void popup.offsetWidth;
+    popup.classList.add('is-in');
+    hideTimer = window.setTimeout(() => {
+      hidePopup();
+      schedule();
+    }, 6500);
+  };
+  function schedule(first = false) {
+    window.clearTimeout(showTimer);
+    // primera frase a los ~4 s; después, entre 14 y 28 s al azar
+    const wait = first ? 4000 : 14000 + Math.random() * 14000;
+    showTimer = window.setTimeout(showPopup, wait);
+  }
+  popup.addEventListener('click', () => setOpen(true));
+  schedule(true);
+  void reduced;
+</script>
+
+<style is:global>
+  .cb-toggle {
+    position: fixed;
+    right: 16px;
+    bottom: 14px;
+    z-index: 70;
+    width: 92px;
+    height: 92px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    transition: transform 0.2s;
+    animation: cb-bob 3.6s ease-in-out infinite;
+  }
+  .cb-toggle img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .cb-toggle:hover {
+    transform: scale(1.08) rotate(-3deg);
+  }
+  .cb-toggle.is-open {
+    animation: none;
+  }
+  @keyframes cb-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+  .cb-popup {
+    position: fixed;
+    right: 20px;
+    bottom: 112px;
+    z-index: 70;
+    max-width: 250px;
+    padding: 12px 16px;
+    border-radius: 16px 16px 4px 16px;
+    background: #fff;
+    color: #1a1d26;
+    border: 0;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: left;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .cb-popup.is-in {
+    animation: cb-pop 0.35s ease-out;
+  }
+  .cb-popup[hidden],
+  .cb-panel[hidden] {
+    display: none;
+  }
+  @keyframes cb-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .cb-panel {
+    position: fixed;
+    right: 20px;
+    bottom: 116px;
+    z-index: 70;
+    width: min(390px, calc(100vw - 24px));
+    height: min(580px, calc(100dvh - 144px));
+    padding: 0; /* anula el padding global de <section> */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid var(--line-strong);
+    background: #171a22;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    animation: cb-pop 0.25s ease-out;
+  }
+  .cb-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--gradient);
+    color: #fff;
+  }
+  .cb-avatar {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: contain;
+    padding: 2px;
+  }
+  .cb-title {
+    flex: 1;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .cb-x {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    cursor: pointer;
+  }
+  .cb-x:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .cb-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overscroll-behavior: contain;
+  }
+  .cb-msg {
+    max-width: 88%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 0.93rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .cb-user {
+    align-self: flex-end;
+    background: var(--accent-strong);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .cb-bot {
+    align-self: flex-start;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cb-h {
+    font-weight: 700;
+  }
+  .cb-p {
+    color: #d6d9e6;
+  }
+  .cb-ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    list-style: disc;
+    color: #d6d9e6;
+  }
+  .cb-chips,
+  .cb-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cb-chip {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: #ff9fcd;
+    background: rgba(251, 78, 161, 0.1);
+    border: 1px solid rgba(251, 78, 161, 0.3);
+  }
+  .cb-link {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--gradient);
+  }
+  .cb-link:hover {
+    filter: brightness(1.1);
+  }
+  .cb-typing {
+    flex-direction: row;
+    gap: 5px;
+    padding: 14px 16px;
+  }
+  .cb-typing span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: cb-dot 1s infinite;
+  }
+  .cb-typing span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .cb-typing span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @keyframes cb-dot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.3;
+      transform: translateY(0);
+    }
+    40% {
+      opacity: 1;
+      transform: translateY(-4px);
+    }
+  }
+  .cb-quick {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    border-top: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .cb-quick::-webkit-scrollbar {
+    display: none;
+  }
+  .cb-q {
+    flex: none;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line-strong);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .cb-q:hover {
+    border-color: var(--accent);
+    background: rgba(251, 78, 161, 0.1);
+  }
+  .cb-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px 16px;
+    border-top: 1px solid var(--line);
+  }
+  .cb-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.93rem;
+  }
+  .cb-form input:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .cb-send {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 0;
+    color: #fff;
+    background: var(--gradient);
+    cursor: pointer;
+  }
+  @media (max-width: 520px) {
+    .cb-toggle {
+      width: 76px;
+      height: 76px;
+      right: 10px;
+      bottom: 10px;
+    }
+    .cb-popup {
+      right: 14px;
+      bottom: 92px;
+      max-width: 220px;
+    }
+    .cb-panel {
+      right: 12px;
+      bottom: 94px;
+      height: min(580px, calc(100dvh - 120px));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cb-panel,
+    .cb-popup,
+    .cb-toggle,
+    .cb-typing span {
+      animation: none;
+    }
+  }
+</style>

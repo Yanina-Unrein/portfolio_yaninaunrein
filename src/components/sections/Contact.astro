@@ -1,156 +1,166 @@
 ---
-import ContactForm from "@/components/component/ContactForm.astro";
-import Section from "@/components/Section.astro"
-import { getLangFromUrl, useTranslations } from '@/i18n/utils';
-import Linkedin from "../icons/Linkedin.astro";
-import GithubCard from "../icons/GithubCard.astro";
-import SocialExpandButton from "../buttons/SocialExpandButton.astro";
-import LinkedinContact from "../icons/LinkedinContact.astro";
+import Section from '@/components/ui/Section.astro';
+import Card from '@/components/ui/Card.astro';
+import Button from '@/components/ui/Button.astro';
+import FormField from '@/components/ui/FormField.astro';
+import { content, SITE, type Lang } from '@/data/content';
 
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = content[lang].contact;
+const fields = [
+  { name: 'name', type: 'text', autocomplete: 'name' },
+  { name: 'email', type: 'email', autocomplete: 'email' },
+  { name: 'message', type: 'textarea', grow: true },
+] as const;
 ---
-<Section>
-    <section id="contacto" class="contact-container">
-        <h2>{t('contact.title')}</h2>
 
-        <div class="contact-grid">
+<Section id="contacto">
+  <Card class="panel" reveal>
+    <div class="intro">
+      <p class="kicker">{c.kicker}</p>
+      <h2 class="section-title">{c.title}</h2>
+      <p class="section-lead">{c.lead}</p>
+      <p class="direct">
+        {c.direct}
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </p>
+      <img class="art" src="/img/about_hero.webp" alt="" loading="lazy" decoding="async" width="532" height="385" />
+      <ul class="social">
+        <li><Button size="sm" href={SITE.linkedin} external>LinkedIn</Button></li>
+        <li><Button size="sm" href={SITE.github} external>GitHub</Button></li>
+      </ul>
+    </div>
 
-        <div class="contact-left">
-            <p class="contact-paragraph">{t('contact.parrafo')}</p>
-            <img 
-            src="/img/about_hero.webp" 
-            alt="Contacto Yanina Unrein"
-            loading="lazy"
-            />
-
-           <div class="social-buttons">
-            <SocialExpandButton
-                href="https://www.linkedin.com/in/yaninaunrein/"
-                label="LinkedIn"
-                variant="linkedin"
-            >
-                <LinkedinContact />
-            </SocialExpandButton>
-
-            <SocialExpandButton
-                href="https://github.com/Yanina-Unrein"
-                label="GitHub"
-                variant="github"
-            >
-                <GithubCard />
-            </SocialExpandButton>
-            </div>
-        </div>
-
-        <div class="contact-right">
-            <ContactForm />
-        </div>
-
-        </div>
-    </section>
+    <form
+      id="contact-form"
+      class="form"
+      action={SITE.formEndpoint}
+      method="POST"
+      novalidate
+      data-ok={c.ok}
+      data-fail={c.fail}
+      data-sending={c.sending}
+      data-send={c.send}
+    >
+      {fields.map((f) => <FormField {...f} label={c[f.name]} placeholder={c[`${f.name}Ph`]} error={c.errors[f.name]} />)}
+      <!-- honeypot anti-spam -->
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+      <Button variant="primary" type="submit">{c.send}</Button>
+      <p id="form-status" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </Card>
 </Section>
 
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('form-status');
+  if (form && status) {
+    const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const fields = ['name', 'email', 'message'] as const;
+
+    const validate = () => {
+      let ok = true;
+      for (const f of fields) {
+        const el = form.elements.namedItem(f) as HTMLInputElement | HTMLTextAreaElement;
+        const err = form.querySelector(`[data-for="${f}"]`) as HTMLElement;
+        const v = el.value.trim();
+        const bad = f === 'email' ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) : v.length === 0;
+        err.classList.toggle('show', bad);
+        el.setAttribute('aria-invalid', String(bad));
+        if (bad) ok = false;
+      }
+      return ok;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = '';
+      status.className = 'status';
+      if (!validate()) return;
+      btn.disabled = true;
+      btn.textContent = form.dataset.sending ?? '';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        status.textContent = form.dataset.ok ?? '';
+        status.classList.add('ok');
+      } catch {
+        status.textContent = form.dataset.fail ?? '';
+        status.classList.add('bad');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = form.dataset.send ?? '';
+      }
+    });
+  }
+</script>
+
 <style>
-.contact-container {
-  margin-bottom: 140px;
-}
-
-.contact-container h2 {
-  font-size: 2.5rem;
-  color: #fff;
-  margin: 30px 0;
-  position: relative;
-}
-
-.contact-container h2::before {
-  content: '';
-  position: absolute;
-  bottom: -5px;
-  left: 0;
-  width: 60px;
-  height: 4px;
-  background: #fb4ea1;
-}
-
-/* GRID PRINCIPAL */
-.contact-grid {
+  :global(.panel) {
+    display: grid;
+    align-items: stretch;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(28px, 5vw, 64px);
+    padding: clamp(28px, 5vw, 60px);
+  }
+  .direct {
+    margin-top: 26px;
+    color: var(--muted);
+  }
+  .direct a {
+    color: var(--text);
+    border-bottom: 1px solid var(--accent);
+  }
+  .art {
+    margin-top: 28px;
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: rgba(0, 0, 0, 0.35) 0 20px 50px;
+  }
+  .social {
+    margin-top: 22px;
+    display: flex;
+    gap: 10px;
+  }
+  .form {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 40px;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 50px 0 20px;
-}
-
-/* IZQUIERDA */
-.contact-left {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-}
-
-.contact-paragraph {
-  color: #e5e7eb;
-  font-size: 1.1rem;
-  line-height: 1.6;
-  max-width: 520px;
-  opacity: 0;
-  transform: translateY(15px);
-  animation: contactFadeIn 1s ease forwards;
-  animation-delay: 0.2s;
-}
-
-
-/* ANIMACIÓN DE ENTRADA */
-@keyframes contactFadeIn {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    gap: 18px;
+    height: 100%;
   }
-}
-
-.contact-left img {
-  width: 100%;
-  max-width: 380px;
-  border-radius: 16px;
-  box-shadow: rgba(0,0,0,0.3) 0px 20px 50px;
-}
-
-/* DERECHA */
-.contact-right {
-  display: flex;
-  justify-content: center;
-}
-
-.social-buttons {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    margin-top: 20px;
-}
-
-/* DESKTOP */
-@media (min-width: 1024px) {
-  .contact-grid {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 60px;
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
   }
-
-  .contact-left {
-    align-items: flex-start;
+  .form :global(.btn[type="submit"]) {
+    align-self: flex-start;
   }
-
-  .contact-left img{
-    width: 400px;
+  .status {
+    min-height: 1.5em;
+    font-size: 0.95rem;
   }
-  
-   .contact-right {
-        width: 100%;
-        display: flex;
+  .status.ok {
+    color: var(--ok);
+  }
+  .status.bad {
+    color: #fca5a5;
+  }
+  @media (max-width: 900px) {
+    :global(.panel) {
+      grid-template-columns: 1fr;
     }
-}
+  }
 </style>

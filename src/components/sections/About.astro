@@ -1,351 +1,130 @@
 ---
-import Section from "@/components/Section.astro"
-import { getLangFromUrl, useTranslations } from '@/i18n/utils';
-import Download from "@/components/buttons/Download.astro";
-import Star from "../icons/Star.astro";
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
+import FlipPhoto from '@/components/ui/FlipPhoto.astro';
+import Sparkles from '@/components/ui/Sparkles.astro';
+import Section from '@/components/ui/Section.astro';
+import Reveal from '@/components/ui/Reveal.astro';
+import Card from '@/components/ui/Card.astro';
+import Button from '@/components/ui/Button.astro';
+import Label from '@/components/ui/Label.astro';
+import DashList from '@/components/ui/DashList.astro';
+import { content, SITE, type Lang } from '@/data/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const a = content[lang].about;
 ---
-<Section>
-     <section id="about" class="about-section">
-          <h2 data-i18n="aboutMe.title">{t('aboutMe.title')}</h2>
-          <div class="about-container">    
-               <div class="img-container">             
-                    <div class="card-flip">
-                         <div class="card-inner">
-                              <div class="border-wrapper"></div>
-                              <div class="card-front">
-                                   <img src="/img/aboutMe.webp" loading="lazy" alt="Yanina Unrein">
-                              </div>
-                              <div class="card-back">
-                                   <img src="/img/aboutMe-animated.webp" loading="lazy" alt="Yanina Unrein">
-                              </div>
-                         </div>
-                    </div>
-               </div>
-               <div class="text-container">
-                    <h3 data-i18n="aboutMe.subTitle">
-                         {t('aboutMe.subTitle')}
-                          <span class="stars-container">
-                              <span class="star star-1"><Star /></span>
-                              <span class="star star-2"><Star /></span>
-                              <span class="star star-3"><Star /></span>
-                         </span>
-                    </h3>                   
-                    <p data-i18n="aboutMe.description_1">{t('aboutMe.description_1')}</p>
-                    <p data-i18n="aboutMe.description_2">{t('aboutMe.description_2')} 
-                         <span data-i18n="aboutMe.description_3">{t('aboutMe.description_3')}</span> 
-                         <span class="tecnica" data-i18n="aboutMe.description_4">{t('aboutMe.description_4')}</span> 
-                         <span data-i18n="aboutMe.description_5">{t('aboutMe.description_5')}</span>
-                         <span class="tecnica" data-i18n="aboutMe.description_6">{t('aboutMe.description_6')}</span> 
-                         <span data-i18n="aboutMe.description_7">{t('aboutMe.description_7')}</span>
-                    </p>
-               </div>     
-          </div> 
-          <div class="cv-container">
-               <p data-i18n="aboutMe.cv_text">{t('aboutMe.cv_text')}</p>               
-               <Download />
-          </div>
-     </section>
+
+<Section id="sobre-mi">
+  <div class="top">
+    <Reveal class="about-photo">
+      <div class="photo-frame">
+        <FlipPhoto delay="-3s" />
+        <Sparkles />
+      </div>
+    </Reveal>
+
+    <Reveal class="text" delay={80}>
+      <p class="kicker">{a.kicker}</p>
+      <h2 class="section-title">{a.title}</h2>
+      <div class="paras">
+        {a.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+      <div class="cvs">
+        <Button href={SITE.cv[lang]} icon="download" download>{a.cvFront}</Button>
+        <Button href={SITE.cvFull[lang]} icon="download" download>{a.cvFull}</Button>
+      </div>
+    </Reveal>
+  </div>
+
+  <div class="blocks">
+    <Card class="about-block" reveal>
+      <Label>{a.principles}</Label>
+      <DashList items={a.principlesList} gap={12} />
+    </Card>
+    <Card class="about-block" reveal delay={80}>
+      <Label>{a.education}</Label>
+      <ul class="studies">
+        {
+          a.studies.map((s) => (
+            <li>
+              <strong>{s.title}</strong>
+              <span>{s.place}</span>
+              <span class="period">{s.period}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </Card>
+  </div>
 </Section>
 
 <style>
-     .about-section{   
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          background-color: #13151a;
-     }
-     .about-container{
-          display: flex;
-          flex-direction: column;
-          color: #fff;
-          gap: 25px;
-     }
-     .img-container{
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding-bottom: 25px;
-          perspective: 1000px;
-     }
-     
-     .card-flip {
-          width: 200px;
-          height: 280px; 
-          position: relative;
-     }
-     
-     .card-inner {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          transform-style: preserve-3d;
-          animation: flipCard 6s ease-in-out infinite;
-          z-index: 1;
-     }
-     
-     /* Borde que gira CON el flip y TAMBIÉN rota sobre sí mismo */
-    .border-wrapper {
-          position: absolute;
-          inset: -6px;
-          border-radius: 35px;
-          pointer-events: none;
-          z-index: 0;
-     }
-
-     .border-wrapper::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          border-radius: inherit;
-          padding: 3px;
-
-          background: linear-gradient(
-          90deg,
-          transparent 0%,
-          #FF3CAC 30%,
-          #784BA0 50%,
-          #2B86C5 70%,
-          transparent 100%
-          );
-
-          background-size: 200% 100%;
-          animation: borderDash 2.5s linear infinite;
-
-          /* Mostrar SOLO el borde */
-          -webkit-mask:
-          linear-gradient(#000 0 0) content-box,
-          linear-gradient(#000 0 0);
-          -webkit-mask-composite: xor;
-          mask-composite: exclude;
-     }
-     
-     .card-front,
-     .card-back {
-          position: absolute;
-          width: 100%;
-          height: 100%;
-          backface-visibility: hidden;
-          border-radius: 30px; 
-          overflow: hidden;
-          z-index: 2;
-     }
-     
-     .card-front {
-          z-index: 2;
-     }
-     
-     .card-back {
-          transform: rotateY(180deg);
-     }
-     
-     .card-front img,
-     .card-back img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          border-radius: 30px;
-     }
- 
-     h2{
-        font-size: 2.5rem;
-        padding: 20px 0 10px 0;
-        display: inline-block;
-        position: relative;
-        color: #fff;
-        margin: 30px 0;     
-     }
-
-     h2::before {
-        content: '';
-        position: absolute;
-        bottom: 0.80px; 
-        left: 0;
-        width: 20%; 
-        border-bottom: 4px solid #fb4ea1; 
-        white-space: nowrap; 
-     }
-     h3{
-          font-size: 1.3rem;
-          text-align: center;
-          color: #784BA0;
-          position: relative;
-          display: inline-block;
-          width: 100%;
-     }
-
-     .stars-container {
-          position: absolute;
-          top: 5%;
-          transform: translateY(-50%);
-     }
-     
-     .star {
-          position: absolute;
-          display: inline-block;
-          width: 18px;
-          height: 18px;
-          margin: 0 3px;
-          animation: twinkle 2s ease-in-out infinite;
-     }
-     
-     .star :global(svg) {
-          width: 100%;
-          height: 100%;
-     }
-     
-      /* Estrella arriba */
-     .star-1 {
-          width: 14px;
-          height: 14px;
-          top: -20px;
-          right: -10px;
-          animation-delay: 0s;
-     }
-     
-     /* Estrella medio */
-     .star-2 {
-          width: 10px;
-          height: 10px;
-          top: -8px;
-          right: -17px;
-          animation-delay: 0.5s;
-     }
-     
-     /* Estrella abajo a la misma línea aprox */
-     .star-3 {
-          width: 12px;
-          height: 12px;
-          top: -28px;
-          right: -25px;
-          animation-delay: 1s;
-     }
-     p{
-          font-size: 1rem;
-          line-height: 1.6;        
-          text-align: center;
-          margin: 10px 0;
-     }
-    
-     .tecnica{
-          color: #f97eba;
-          font-weight: 400;
-     }
-     .cv-container{
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 15px;
-          padding: 20px 0 0 0;
-     }
-     .cv-container p{
-          color: #ffffff;
-          text-align: center;
-     }
-     body.open .about-container {
-          visibility: hidden;
-     }
-     body.open .about-section {
-          display: none;
-     }    
-
-      @keyframes twinkle {
-          0%, 100% {
-               opacity: 1;
-               transform: scale(1);
-          }
-          50% {
-               opacity: 0.3;
-               transform: scale(0.7);
-          }
-     }
-     
-     @media(min-width:768px){
-          .about-section{
-               justify-content: center;
-          }
-          h2::before {
-               width: 5%;           
-          }
-          .about-container{
-               flex-direction: row;
-               justify-content: center;
-          }
-          .text-container{
-               width: 50%;
-          }
-          .card-flip{
-               width: 280px;
-               height: 380px;
-          }
-     }
-     
-     @media(min-width:1024px){
-          .about-container{
-              gap: 100px;
-          }
-          .text-container{
-               display: flex;
-               flex-direction: column;
-               justify-content: center;
-          }
-          .text-container h3, p {
-               text-align: left;
-          }
-
-          .star-1 {
-               top: -20px;
-               right: -10px;
-          }
-
-          /* Estrella medio */
-          .star-2 {
-               top: -4px;
-               right: -8px;
-          }
-          
-          /* Estrella abajo a la misma línea aprox */
-          .star-3 {
-               top: -28px;
-               right: 9px;
-          }
-
-          .stars-container {
-               margin-left: 15px;
-          }
-
-          .text-container p{
-               font-size: 1.1rem;
-          }
-          
-          .cv-container a{
-               padding: 20px;
-               width: 180px;
-          }
-     }
-     
-     @keyframes borderDash {
-  0% {
-    background-position: 200% 0%;
+  .top {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(32px, 6vw, 80px);
+    align-items: center;
   }
-  100% {
-    background-position: -200% 0%;
+  :global(.about-photo) {
+    display: flex;
+    justify-content: center;
   }
-}
-     
-     @keyframes flipCard {
-          0%, 100% {
-               transform: rotateY(0deg);
-          }
-          25% {
-               transform: rotateY(0deg);
-          }
-          50% {
-               transform: rotateY(180deg);
-          }
-          75% {
-               transform: rotateY(180deg);
-          }
-     }
+  .photo-frame {
+    position: relative;
+  }
+  .paras {
+    margin: 26px 0 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    color: var(--muted);
+    max-width: 58ch;
+  }
+  .cvs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .blocks {
+    margin-top: clamp(40px, 6vw, 72px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  :global(.about-block) {
+    padding: 26px;
+  }
+  :global(.about-block .label) {
+    margin-bottom: 16px;
+  }
+  .studies {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .studies li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .studies span {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .studies .period {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+  @media (max-width: 800px) {
+    .top {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    .blocks {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>

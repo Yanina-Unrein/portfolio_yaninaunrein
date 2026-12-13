@@ -1,0 +1,26 @@
+---
+import Chip from './Chip.astro';
+
+interface Props {
+  items: readonly string[];
+  /** Máximo de elementos a mostrar. */
+  limit?: number;
+  /** Elementos que se resaltan con la variante accent. */
+  highlight?: readonly string[];
+  class?: string;
+}
+const { items, limit, highlight = [], class: className } = Astro.props;
+const shown = limit ? items.slice(0, limit) : items;
+---
+
+<ul class:list={['chip-list', className]}>
+  {shown.map((item) => <Chip as="li" variant={highlight.includes(item) ? 'accent' : 'default'}>{item}</Chip>)}
+</ul>
+
+<style is:global>
+  .chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>

@@ -1,18 +1,7 @@
 import { defineConfig } from 'astro/config';
-import vercel from "@astrojs/vercel/serverless";
 
-// https://astro.build/config
+// Sitio 100% estático: no necesita adaptador. Vercel lo sirve desde /dist.
 export default defineConfig({
-  output: "server",
-  adapter: vercel(),
-  i18n: {
-    defaultLocale: "es",
-    locales: ['es', 'en'],
-    routing: {
-      prefixDefaultLocale: false
-    }
-  },
-  devToolbar: {
-    enabled: false
-  }
+  site: 'https://yaninaunrein.vercel.app',
+  devToolbar: { enabled: false },
 });

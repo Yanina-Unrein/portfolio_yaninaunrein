@@ -1,0 +1,23 @@
+---
+import Reveal from './Reveal.astro';
+
+interface Props {
+  kicker?: string;
+  title: string;
+  lead?: string;
+  as?: 'h1' | 'h2';
+}
+const { kicker, title, lead, as: Heading = 'h2' } = Astro.props;
+---
+
+<Reveal class="section-head">
+  {kicker && <p class="kicker">{kicker}</p>}
+  <Heading class="section-title">{title}</Heading>
+  {lead && <p class="section-lead">{lead}</p>}
+</Reveal>
+
+<style is:global>
+  .section-head {
+    margin-bottom: clamp(40px, 6vw, 64px);
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+import Card from '@/components/ui/Card.astro';
+import ChipList from '@/components/ui/ChipList.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ProjectMedia from './ProjectMedia.astro';
+import ProjectMeta from './ProjectMeta.astro';
+import { content, type Lang } from '@/data/content';
+import { pick, type Project } from '@/data/projects';
+import { projectHref } from '@/lib/i18n';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  /** Variante a todo el ancho, con imagen al costado. */
+  lead?: boolean;
+  delay?: number;
+}
+const { project, lang, lead = false, delay = 0 } = Astro.props;
+const w = content[lang].work;
+---
+
+<Card as="article" class:list={['featured-project', { 'featured-project--lead': lead }]} reveal delay={delay}>
+  <a class="link" href={projectHref(lang, project.slug)} aria-label={`${w.case}: ${project.title}`}>
+    <ProjectMedia project={project} eager={lead} />
+    <div class="body">
+      <ProjectMeta project={project} lang={lang} />
+      <h4>{project.title}</h4>
+      <p class="tagline">{pick(project.tagline, lang)}</p>
+      <ChipList items={project.stack} limit={lead ? 8 : 5} class="stack" />
+      <span class="more">{w.case} <Icon name="arrow-right" size={14} /></span>
+    </div>
+  </a>
+</Card>
+
+<style is:global>
+  .featured-project {
+    display: flex;
+  }
+  .featured-project--lead {
+    grid-column: 1 / -1;
+  }
+  .featured-project .link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .featured-project--lead .link {
+    flex-direction: row;
+  }
+  .featured-project--lead .link > .media {
+    flex: 1.15;
+    aspect-ratio: auto;
+    min-height: 360px;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+  .featured-project .body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: clamp(22px, 3vw, 36px);
+  }
+  .featured-project--lead .body {
+    flex: 1;
+    justify-content: center;
+  }
+  .featured-project h4 {
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  }
+  .featured-project--lead h4 {
+    font-size: clamp(2rem, 3.4vw, 2.8rem);
+  }
+  .featured-project .tagline {
+    color: var(--muted);
+  }
+  .featured-project .stack {
+    margin-top: 4px;
+  }
+  .featured-project .more {
+    margin-top: auto;
+    padding-top: 6px;
+    font-weight: 600;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .featured-project .more svg {
+    transition: transform 0.25s;
+  }
+  .featured-project:hover .more svg {
+    transform: translateX(5px);
+  }
+  @media (max-width: 900px) {
+    .featured-project--lead .link {
+      flex-direction: column;
+    }
+    .featured-project--lead .link > .media {
+      min-height: 0;
+      aspect-ratio: 16 / 10;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+</style>

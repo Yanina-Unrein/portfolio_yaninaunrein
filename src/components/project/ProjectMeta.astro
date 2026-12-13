@@ -1,0 +1,19 @@
+---
+import Chip from '@/components/ui/Chip.astro';
+import type { Project } from '@/data/projects';
+import { content, type Lang } from '@/data/content';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  class?: string;
+}
+const { project, lang, class: className } = Astro.props;
+const w = content[lang].work;
+---
+
+<div class:list={['chip-list', className]}>
+  <Chip variant="accent">{w.status[project.status]}</Chip>
+  {project.year && <Chip>{project.year}</Chip>}
+  <Chip>{project.collaborative ? w.team : w.solo}</Chip>
+</div>

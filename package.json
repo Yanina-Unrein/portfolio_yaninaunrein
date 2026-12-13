@@ -1,21 +1,17 @@
 {
-  "name": "astro-portfolio",
+  "name": "portfolio-yaninaunrein",
   "type": "module",
-  "version": "0.0.1",
+  "version": "2.0.0",
+  "private": true,
   "scripts": {
     "dev": "astro dev",
-    "start": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.6",
-    "@astrojs/vercel": "^9.0.4",
-    "astro": "^5.18.0",
-    "astro-i18n": "^2.2.4",
-    "gsap": "^3.12.5",
-    "tailwindcss-animated": "^1.1.2",
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.5.1",
     "typescript": "^5.6.2"
   }
 }

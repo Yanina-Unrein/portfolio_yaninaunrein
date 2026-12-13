@@ -1,0 +1,48 @@
+---
+/** Astronauta flotando (ilustración original en SVG). Se anima con CSS desde la página que lo usa. */
+---
+
+<svg class="astronaut" viewBox="0 0 220 260" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="as-suit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f5fb"></stop>
+      <stop offset="1" stop-color="#b9bdd6"></stop>
+    </linearGradient>
+    <linearGradient id="as-visor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff3cac"></stop>
+      <stop offset="0.55" stop-color="#9035df"></stop>
+      <stop offset="1" stop-color="#1b8ee0"></stop>
+    </linearGradient>
+  </defs>
+
+  <!-- cable que se pierde en el espacio -->
+  <path class="tether" d="M150 170 C 200 190, 210 230, 170 255" stroke="#6b6f86" stroke-width="3" stroke-linecap="round"></path>
+
+  <!-- mochila -->
+  <rect x="58" y="112" width="104" height="92" rx="22" fill="#8b8fae"></rect>
+
+  <!-- piernas -->
+  <g class="leg leg--l"><rect x="74" y="188" width="30" height="58" rx="15" fill="url(#as-suit)"></rect><rect x="70" y="230" width="38" height="18" rx="9" fill="#9035df"></rect></g>
+  <g class="leg leg--r"><rect x="116" y="186" width="30" height="58" rx="15" fill="url(#as-suit)"></rect><rect x="112" y="228" width="38" height="18" rx="9" fill="#9035df"></rect></g>
+
+  <!-- brazos -->
+  <g class="arm arm--l"><rect x="30" y="118" width="26" height="62" rx="13" fill="url(#as-suit)" transform="rotate(24 43 118)"></rect><circle cx="36" cy="180" r="12" fill="#9035df"></circle></g>
+  <g class="arm arm--r"><rect x="164" y="112" width="26" height="62" rx="13" fill="url(#as-suit)" transform="rotate(-38 177 112)"></rect><circle cx="190" cy="168" r="12" fill="#9035df"></circle></g>
+
+  <!-- torso -->
+  <rect x="64" y="108" width="92" height="96" rx="30" fill="url(#as-suit)"></rect>
+  <rect x="88" y="140" width="44" height="30" rx="8" fill="#20242f"></rect>
+  <circle cx="99" cy="155" r="4" fill="#fb4ea1"></circle>
+  <circle cx="111" cy="155" r="4" fill="#5eead4"></circle>
+  <circle cx="123" cy="155" r="4" fill="#1b8ee0"></circle>
+
+  <!-- casco -->
+  <circle cx="110" cy="72" r="56" fill="url(#as-suit)"></circle>
+  <rect x="64" y="42" width="92" height="64" rx="30" fill="#13151a"></rect>
+  <rect x="64" y="42" width="92" height="64" rx="30" fill="url(#as-visor)" opacity="0.55"></rect>
+  <path d="M82 56 C 92 48, 108 48, 116 54" stroke="#fff" stroke-opacity="0.8" stroke-width="5" stroke-linecap="round"></path>
+  <!-- mejillas / cara -->
+  <circle cx="92" cy="82" r="4" fill="#fff" fill-opacity="0.9"></circle>
+  <circle cx="128" cy="82" r="4" fill="#fff" fill-opacity="0.9"></circle>
+  <path d="M102 92 Q110 98 118 92" stroke="#fff" stroke-opacity="0.9" stroke-width="3" stroke-linecap="round"></path>
+</svg>

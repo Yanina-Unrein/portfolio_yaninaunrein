@@ -1,0 +1,35 @@
+---
+/** Lista con guion de acento como viñeta. */
+interface Props {
+  items: readonly string[];
+  gap?: number;
+  class?: string;
+}
+const { items, gap = 10, class: className } = Astro.props;
+---
+
+<ul class:list={['dash-list', className]} style={`--gap: ${gap}px`}>
+  {items.map((item) => <li>{item}</li>)}
+</ul>
+
+<style is:global>
+  .dash-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap, 10px);
+  }
+  .dash-list li {
+    position: relative;
+    padding-left: 22px;
+    color: #cfd2e0;
+  }
+  .dash-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 10px;
+    height: 1.5px;
+    background: var(--accent);
+  }
+</style>

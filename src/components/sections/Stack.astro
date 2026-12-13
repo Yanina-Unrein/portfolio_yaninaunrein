@@ -1,0 +1,81 @@
+---
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Card from '@/components/ui/Card.astro';
+import ChipList from '@/components/ui/ChipList.astro';
+import Label from '@/components/ui/Label.astro';
+import { content, stackGroups, dailyDrivers, type Lang } from '@/data/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = content[lang].stack;
+const groups = stackGroups[lang];
+---
+
+<Section id="stack">
+  <SectionHeader kicker={s.kicker} title={s.title} lead={s.lead} />
+
+  <div class="bento">
+    <Card class="stack-card stack-drivers" reveal>
+      <Label>{s.primary}</Label>
+      <ul class="big">
+        {dailyDrivers.map((d) => <li>{d}</li>)}
+      </ul>
+    </Card>
+    {
+      groups.map((g, i) => (
+        <Card class="stack-card stack-group" reveal delay={(i + 1) * 70}>
+          <Label>{g.title}</Label>
+          <ChipList items={g.items} highlight={dailyDrivers} />
+        </Card>
+      ))
+    }
+  </div>
+</Section>
+
+<style>
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+  }
+  :global(.stack-card) {
+    padding: 26px;
+  }
+  :global(.stack-card .label) {
+    margin-bottom: 16px;
+  }
+  :global(.stack-drivers) {
+    grid-column: span 6;
+  }
+  .big {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.7rem, 4.4vw, 3.2rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .big li {
+    transition: color 0.25s;
+  }
+  .big li:hover {
+    color: var(--accent);
+  }
+  :global(.stack-group) {
+    grid-column: span 2;
+  }
+  :global(.stack-group:nth-of-type(n + 4)) {
+    grid-column: span 3;
+  }
+  @media (max-width: 900px) {
+    :global(.stack-group),
+    :global(.stack-group:nth-of-type(n + 4)) {
+      grid-column: span 6;
+    }
+  }
+</style>

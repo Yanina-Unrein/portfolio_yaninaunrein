@@ -1,0 +1,130 @@
+---
+import '@/styles/global.css';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { content, type Lang } from '@/data/content';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  /** Ruta sin prefijo de idioma, p. ej. "/" o "/projects/gestora" */
+  path?: string;
+  home?: boolean;
+}
+
+const { lang, title, description, path = '/', home = false } = Astro.props;
+const c = content[lang];
+const pageTitle = title ?? c.meta.title;
+const pageDesc = description ?? c.meta.description;
+const href = (l: Lang) => (l === 'es' ? path : `/en${path === '/' ? '' : path}`) || '/';
+const canonical = new URL(href(lang), SITE_URL()).toString();
+
+function SITE_URL() {
+  return Astro.site ?? 'https://yaninaunrein.vercel.app';
+}
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <meta name="theme-color" content="#13151a" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={new URL(href('es'), SITE_URL()).toString()} />
+    <link rel="alternate" hreflang="en" href={new URL(href('en'), SITE_URL()).toString()} />
+    <link rel="icon" type="image/svg+xml" href="/img/logo.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400..900;1,400..900&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{c.nav.skip}</a>
+    <Header lang={lang} path={path} home={home} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <script>
+      // Reveal al hacer scroll
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // Spotlight en cards
+      document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+        card.addEventListener('pointermove', (ev) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${ev.clientX - r.left}px`);
+          card.style.setProperty('--my', `${ev.clientY - r.top}px`);
+        });
+      });
+
+      // Menú mobile
+      const btn = document.getElementById('menu-btn');
+      const nav = document.getElementById('site-nav');
+      btn?.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        nav?.classList.toggle('is-open', !open);
+      });
+      nav?.querySelectorAll('a').forEach((a) =>
+        a.addEventListener('click', () => {
+          btn?.setAttribute('aria-expanded', 'false');
+          nav.classList.remove('is-open');
+        })
+      );
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          btn?.setAttribute('aria-expanded', 'false');
+          nav?.classList.remove('is-open');
+        }
+      });
+
+      // Link activo según sección visible
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-link]'));
+      if (links.length) {
+        const map = new Map(links.map((l) => [l.getAttribute('data-section-link'), l]));
+        const so = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                links.forEach((l) => l.removeAttribute('aria-current'));
+                map.get(e.target.id)?.setAttribute('aria-current', 'true');
+              }
+            }
+          },
+          { rootMargin: '-45% 0px -50% 0px' }
+        );
+        map.forEach((_, id) => {
+          const s = id ? document.getElementById(id) : null;
+          if (s) so.observe(s);
+        });
+      }
+    </script>
+  </body>
+</html>

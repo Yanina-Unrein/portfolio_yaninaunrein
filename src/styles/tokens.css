@@ -1,0 +1,25 @@
+:root {
+  --bg: #13151a;
+  --bg-2: #181b22;
+  --surface: #1a1d26;
+  --surface-2: #20242f;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --text: #eceef4;
+  --muted: #a0a4b8;
+  --faint: #6b6f86;
+  --accent: #fb4ea1;
+  --accent-strong: #9035df;
+  --accent-ink: #ffffff;
+  --blue: #1b8ee0;
+  --gradient: linear-gradient(225deg, #ff3cac 0%, #9035df 50%, #1b8ee0 100%);
+  --ok: #5eead4;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --maxw: 1180px;
+  --gutter: clamp(20px, 5vw, 48px);
+  --font-body: 'Raleway', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Raleway', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  color-scheme: dark;
+}

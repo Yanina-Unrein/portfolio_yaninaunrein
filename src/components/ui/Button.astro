@@ -1,0 +1,102 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  /** Si se pasa `href` renderiza un <a>; si no, un <button>. */
+  href?: string;
+  variant?: 'outline' | 'primary' | 'glass';
+  size?: 'md' | 'sm';
+  icon?: IconName;
+  /** Abre en pestaña nueva con rel seguro y muestra la flecha ↗ si no hay otro ícono. */
+  external?: boolean;
+  download?: boolean;
+  type?: 'button' | 'submit';
+  class?: string;
+}
+const {
+  href,
+  variant = 'outline',
+  size = 'md',
+  icon,
+  external = false,
+  download = false,
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const classes = ['btn', `btn--${variant}`, `btn--${size}`, className];
+const iconName = icon ?? (external ? 'arrow-up-right' : undefined);
+---
+
+{
+  href ? (
+    <a
+      class:list={classes}
+      href={href}
+      download={download || undefined}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      {...rest}
+    >
+      <slot />
+      {iconName && <Icon name={iconName} />}
+    </a>
+  ) : (
+    <button class:list={classes} type={type} {...rest}>
+      <slot />
+      {iconName && <Icon name={iconName} />}
+    </button>
+  )
+}
+
+<style is:global>
+  .btn {
+    --pad: 14px 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: var(--pad);
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    font-weight: 600;
+    font-size: 0.98rem;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    background: rgba(251, 78, 161, 0.08);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .btn--primary {
+    background: var(--gradient);
+    background-size: 140% auto;
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 10px 40px -12px rgba(144, 53, 223, 0.65);
+  }
+  .btn--primary:hover {
+    background: var(--gradient);
+    background-size: 140% auto;
+    background-position: right center;
+    border-color: transparent;
+    transform: translateY(-2px);
+  }
+  .btn--glass {
+    background: rgba(19, 21, 26, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .btn--sm {
+    --pad: 9px 16px;
+    font-size: 0.9rem;
+  }
+</style>
