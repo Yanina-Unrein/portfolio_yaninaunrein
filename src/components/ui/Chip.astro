@@ -1,0 +1,36 @@
+---
+interface Props {
+  variant?: 'default' | 'accent' | 'ok';
+  as?: 'span' | 'li';
+  class?: string;
+}
+const { variant = 'default', as: Tag = 'span', class: className } = Astro.props;
+---
+
+<Tag class:list={['chip', variant !== 'default' && `chip--${variant}`, className]}><slot /></Tag>
+
+<style is:global>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    white-space: nowrap;
+  }
+  .chip--accent {
+    color: var(--accent);
+    border-color: rgba(251, 78, 161, 0.35);
+    background: rgba(251, 78, 161, 0.08);
+  }
+  .chip--ok {
+    color: var(--ok);
+    border-color: rgba(94, 234, 212, 0.35);
+    background: rgba(94, 234, 212, 0.08);
+  }
+</style>

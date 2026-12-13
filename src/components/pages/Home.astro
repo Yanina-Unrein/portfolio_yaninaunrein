@@ -1,0 +1,26 @@
+---
+import Base from '@/layouts/Base.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Experience from '@/components/sections/Experience.astro';
+import Projects from '@/components/sections/Projects.astro';
+import Stack from '@/components/sections/Stack.astro';
+import About from '@/components/sections/About.astro';
+import Contact from '@/components/sections/Contact.astro';
+import Chatbot from '@/components/chatbot/Chatbot.astro';
+import type { Lang } from '@/data/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<Base lang={lang} path="/" home>
+  <Hero lang={lang} />
+  <Experience lang={lang} />
+  <Projects lang={lang} />
+  <Stack lang={lang} />
+  <About lang={lang} />
+  <Contact lang={lang} />
+  <Chatbot lang={lang} />
+</Base>

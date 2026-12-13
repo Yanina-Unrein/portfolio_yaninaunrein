@@ -1,155 +1,68 @@
 ---
-import CardProject from "@/components/cards/CardProject.astro";
-import { getLangFromUrl, useTranslations } from '@/i18n/utils';
-import Section from "../Section.astro";
+import Section from '@/components/ui/Section.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Reveal from '@/components/ui/Reveal.astro';
+import Label from '@/components/ui/Label.astro';
+import FeaturedProject from '@/components/project/FeaturedProject.astro';
+import ProjectTile from '@/components/project/ProjectTile.astro';
+import ProjectRow from '@/components/project/ProjectRow.astro';
+import { content, type Lang } from '@/data/content';
+import { byKind } from '@/data/projects';
 
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
-
-const allProjects = t('projects.items') || [];
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const w = content[lang].work;
+const featured = byKind('featured');
+const more = byKind('client');
+const archive = byKind('archive');
 ---
 
-<Section>
-  <section id="proyectos" class="projects-section">
-    <div class="projects-container">
-      <div class="title-container">
-        <h2>{t('projects.title')}</h2>
-      </div>   
-          <div class="filters">
-              <button class="filter-btn active" data-filter="all">{t('projects.filter_all')}</button>
-              <button class="filter-btn" data-filter="fullstack">{t('projects.filter_fullstack')}</button>
-              <button class="filter-btn" data-filter="frontend">{t('projects.filter_frontend')}</button>
-              <button class="filter-btn" data-filter="backend">{t('projects.filter_backend')}</button>
-              <button class="filter-btn" data-filter="colaborativo">{t('projects.filter_collaborative')}</button>
-          </div>
-          <div id="projects-list" class="cards-container">
-                {allProjects.map((project: any) => (
-                  <CardProject 
-                    classList={['card-project']}
-                    data-tags={project.tags?.join(',') || ''}
-                    data-collaborate={project.collaborate}
-                    {...project}
-                  />
-              ))}
-          </div>
-      </div>
-  </section>
+<Section id="proyectos">
+  <SectionHeader kicker={w.kicker} title={w.title} lead={w.lead} />
+
+  <Reveal><Label as="h3" class="group-title">{w.featured}</Label></Reveal>
+  <div class="grid grid--featured">
+    {featured.map((p, i) => <FeaturedProject project={p} lang={lang} lead={i === 0} delay={i * 80} />)}
+  </div>
+
+  <Reveal><Label as="h3" class="group-title">{w.clients}</Label></Reveal>
+  <div class="grid">
+    {more.map((p, i) => <ProjectTile project={p} lang={lang} delay={(i % 2) * 80} />)}
+  </div>
+
+  <Reveal>
+    <Label as="h3" class="group-title">{w.archive}</Label>
+    <p class="archive-lead">{w.archiveLead}</p>
+    <ul class="archive">
+      {archive.map((p) => <ProjectRow project={p} lang={lang} />)}
+    </ul>
+  </Reveal>
 </Section>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const buttons = document.querySelectorAll(".filter-btn") as NodeListOf<HTMLButtonElement>;
-    const cards = document.querySelectorAll(".card-project") as NodeListOf<HTMLElement>;
-
-   buttons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        buttons.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-
-        const filter = btn.dataset.filter || "all";
-
-        cards.forEach(card => {
-          const tags = card.dataset.tags || "";
-          const isCollaborative = card.dataset.collaborate === "true";
-
-          if (filter === "all") {
-            card.style.display = "flex";
-          } else if (filter === "colaborativo") {
-            card.style.display = isCollaborative ? "flex" : "none";
-          } else {
-            const hasTag = tags.split(',').includes(filter);
-            card.style.display = hasTag ? "flex" : "none";
-          }
-        });
-      });
-    });
-  });
-</script>
-
 <style>
-  .projects-section {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #13151a;
-    margin: 0 auto;
+  :global(.label.group-title) {
+    margin: 0 0 20px;
+    font-size: 0.82rem;
   }
-
-  .projects-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    row-gap: 40px;
-  }
-
-  h2{
-    font-size: 2.5rem;
-    display: inline-block;
-    position: relative;
-    color: #fff;
-    padding: 10px;
-  }
-
-  h2::before {
-    content: '';
-    position: absolute;
-    bottom: 0.80px; 
-    left: 0;
-    width: 20%; 
-    border-bottom: 4px solid #fb4ea1; 
-    white-space: nowrap; 
-  }
-
-  .filters {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .filter-btn {
-    padding: 8px 18px;
-    border: 1px solid #fb4ea1;
-    color: #fff;
-    background: transparent;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: 0.3s;
-  }
-
-  .filter-btn.active,
-  .filter-btn:hover {
-    background: #fb4ea1;
-  }
-
-  .cards-container {
+  .grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 30px 20px;
-    justify-items: center;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: clamp(56px, 8vw, 88px);
   }
-
-  body.open .projects-section {
-        display: none;
+  .archive-lead {
+    color: var(--muted);
+    margin: -8px 0 18px;
+    max-width: 60ch;
   }
-
-  @media (min-width: 600px) {
-  .cards-container {
-    grid-template-columns: 1fr 1fr;
+  .archive {
+    border-top: 1px solid var(--line);
   }
-}
-
-   @media (min-width:900px) {
-    .cards-container {
-      grid-template-columns: repeat(3, 1fr);
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
     }
   }
-
-  @media (min-width: 1220px) {
-    .cards-container {
-      grid-template-columns: repeat(4, 1fr);
-      gap: 30px 20px;
-    }
-  }
-
 </style>

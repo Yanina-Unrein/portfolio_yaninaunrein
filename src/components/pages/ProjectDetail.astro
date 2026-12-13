@@ -1,0 +1,184 @@
+---
+import Base from '@/layouts/Base.astro';
+import Container from '@/components/ui/Container.astro';
+import Card from '@/components/ui/Card.astro';
+import Button from '@/components/ui/Button.astro';
+import ChipList from '@/components/ui/ChipList.astro';
+import DashList from '@/components/ui/DashList.astro';
+import Label from '@/components/ui/Label.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ProjectMedia from '@/components/project/ProjectMedia.astro';
+import ProjectMeta from '@/components/project/ProjectMeta.astro';
+import { content, type Lang } from '@/data/content';
+import { projects, pick } from '@/data/projects';
+import { basePath, projectHref } from '@/lib/i18n';
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+const { lang, slug } = Astro.props;
+const w = content[lang].work;
+const idx = projects.findIndex((p) => p.slug === slug);
+const project = projects[idx]!;
+const next = projects[(idx + 1) % projects.length]!;
+---
+
+<Base
+  lang={lang}
+  title={`${project.title} | Yanina Unrein`}
+  description={pick(project.tagline, lang)}
+  path={`/projects/${project.slug}`}
+>
+  <article class="detail">
+    <Container>
+      <a class="back" href={`${basePath(lang)}/#proyectos`}><Icon name="arrow-right" size={14} class="flip" /> {w.back}</a>
+
+      <header class="head">
+        <ProjectMeta project={project} lang={lang} />
+        <h1>{project.title}</h1>
+        <p class="tagline">{pick(project.tagline, lang)}</p>
+        <div class="links">
+          {project.url && <Button variant="primary" href={project.url} external>{w.demo}</Button>}
+          {project.github && <Button href={project.github} external>{w.code}</Button>}
+        </div>
+      </header>
+
+      <Card class="hero-media">
+        <ProjectMedia project={project} eager />
+      </Card>
+
+      <div class="cols">
+        <div class="main">
+          <p class="summary">{pick(project.summary, lang)}</p>
+
+          <h2>{w.highlights}</h2>
+          <DashList items={project.highlights[lang]} gap={14} />
+        </div>
+
+        <aside class="side">
+          <Card class="box">
+            <Label as="h3">{w.role}</Label>
+            <p>{pick(project.role, lang)}</p>
+          </Card>
+          <Card class="box">
+            <Label as="h3">{w.stack}</Label>
+            <ChipList items={project.stack} />
+          </Card>
+        </aside>
+      </div>
+
+      <Card as="a" class="next" href={projectHref(lang, next.slug)}>
+        <Label as="span">{w.next}</Label>
+        <span class="next-title">{next.title} <Icon name="arrow-right" size={20} /></span>
+      </Card>
+    </Container>
+  </article>
+</Base>
+
+<style>
+  .detail {
+    padding-block: clamp(32px, 5vw, 64px) clamp(72px, 10vw, 120px);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 36px;
+  }
+  .back :global(.flip) {
+    transform: scaleX(-1);
+  }
+  .back:hover {
+    color: var(--text);
+  }
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 40px;
+  }
+  .head :global(.chip-list) {
+    margin-bottom: 0;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 6.4vw, 4.6rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .tagline {
+    max-width: 62ch;
+    font-size: clamp(1.1rem, 1.7vw, 1.3rem);
+    color: var(--muted);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  :global(.hero-media) {
+    margin-bottom: clamp(40px, 6vw, 72px);
+  }
+  :global(.hero-media) :global(.media) {
+    aspect-ratio: 16 / 10;
+    border-bottom: 0;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: clamp(28px, 5vw, 72px);
+    align-items: start;
+  }
+  .summary {
+    font-size: 1.2rem;
+    color: #d8dbe8;
+    margin-bottom: 44px;
+    max-width: 62ch;
+  }
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 18px;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 100px;
+  }
+  :global(.box) {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  :global(.box) p {
+    color: #cfd2e0;
+  }
+  :global(.next) {
+    margin-top: clamp(56px, 8vw, 96px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 28px 32px;
+  }
+  .next-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+  }
+  @media (max-width: 900px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+    }
+  }
+</style>

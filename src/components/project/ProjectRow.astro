@@ -1,0 +1,74 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import type { Lang } from '@/data/content';
+import { pick, type Project } from '@/data/projects';
+import { projectHref } from '@/lib/i18n';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+const { project, lang } = Astro.props;
+---
+
+<li>
+  <a class="project-row" href={projectHref(lang, project.slug)}>
+    <span class="year">{project.year ?? ''}</span>
+    <span class="title">{project.title}</span>
+    <span class="tag">{pick(project.tagline, lang)}</span>
+    <span class="stack">{project.stack.slice(0, 3).join(' · ')}</span>
+    <Icon name="arrow-right" size={14} />
+  </a>
+</li>
+
+<style is:global>
+  .project-row {
+    display: grid;
+    grid-template-columns: 64px minmax(140px, 1fr) 2fr 1.2fr 24px;
+    gap: 18px;
+    align-items: center;
+    padding: 18px 8px;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.2s, padding 0.2s;
+  }
+  .project-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+    padding-inline: 16px;
+  }
+  .project-row .year,
+  .project-row .stack {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--faint);
+  }
+  .project-row .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+  .project-row .tag {
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .project-row > svg {
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+  .project-row:hover > svg {
+    transform: translateX(4px);
+  }
+  @media (max-width: 900px) {
+    .project-row {
+      grid-template-columns: 52px 1fr 24px;
+      row-gap: 4px;
+    }
+    .project-row .tag,
+    .project-row .stack {
+      grid-column: 2;
+    }
+    .project-row > svg {
+      grid-row: 1;
+      grid-column: 3;
+    }
+  }
+</style>

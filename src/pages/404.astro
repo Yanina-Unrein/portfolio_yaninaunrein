@@ -1,132 +1,218 @@
 ---
-import Layout from "@/layouts/Layout.astro"
-import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+import Base from '@/layouts/Base.astro';
+import Section from '@/components/ui/Section.astro';
+import Button from '@/components/ui/Button.astro';
+import Astronaut from '@/components/ui/Astronaut.astro';
+import { content } from '@/data/content';
 
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
+const n = content.es.notFound;
 ---
 
-<Layout title={t('errorPage.title')} description="" hideNavbarFooter={true}>
-    <section>
-        <div>
-            <h1>{t('errorPage.title')}</h1>
-            <h2>{t('errorPage.subTitle')}</h2>
-            <figure>
-                <img src={t('errorPage.img_you')} alt={t('img_alt')}>
-            </figure>
-            <span>{t('errorPage.you_message')}</span>
-        </div>
-        <div class="back-container">
-            <p>{t('errorPage.paragraph1')}</p>
-            <p>{t('errorPage.paragraph2')}</p>
-            <a href="/">{t('errorPage.btn_back')}</a>
-        </div>
-    </section>
-</Layout>
+<Base lang="es" title={`${n.title} | Yanina Unrein`} description={n.text}>
+  <Section class="space">
+    <div class="stars" aria-hidden="true"><span></span><span></span><span></span></div>
+    <span class="shooting" aria-hidden="true"></span>
+
+    <div class="scene">
+      <p class="hint">{n.hint}</p>
+
+      <div class="code" role="img" aria-label="404">
+        <span>4</span>
+        <span class="planet" aria-hidden="true"><i></i></span>
+        <span>4</span>
+        <div class="floater"><Astronaut /></div>
+      </div>
+
+      <h1>{n.title}</h1>
+      <p class="section-lead">{n.text}</p>
+      <Button variant="primary" href="/" icon="arrow-right" class="nf-back">{n.back}</Button>
+    </div>
+  </Section>
+</Base>
 
 <style>
-    section{
-        position: relative;
-        background-image: url(../../public/img/404/planet-earth.webp);
-        background-size: cover;
-        background-repeat: no-repeat;
-        background-position: center;
-        height: 100vh;
-        padding: 150px 10px;
-        width: 100%;
-    }
+  :global(.space) {
+    position: relative;
+    min-height: 78vh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    text-align: center;
+  }
+  :global(.space .wrap) {
+    display: grid;
+    place-items: center;
+  }
 
-    h1{
-        font-size: 2rem;
-        text-align: center;
-        color: #000000;
-        font-weight: 800;
-        padding-top: 50px;
+  /* Campo de estrellas en tres capas con parpadeo */
+  .stars span {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-repeat: repeat;
+    animation: twinkle 4s ease-in-out infinite alternate;
+  }
+  .stars span:nth-child(1) {
+    background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 120px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 160px 60px, #ffd1ec, transparent), radial-gradient(1px 1px at 230px 180px, #fff, transparent);
+    background-size: 260px 220px;
+  }
+  .stars span:nth-child(2) {
+    background-image: radial-gradient(1px 1px at 50px 90px, #cfe6ff, transparent), radial-gradient(2px 2px at 140px 20px, #fff, transparent),
+      radial-gradient(1px 1px at 200px 150px, #fff, transparent);
+    background-size: 340px 280px;
+    animation-delay: -1.5s;
+    animation-duration: 6s;
+  }
+  .stars span:nth-child(3) {
+    background-image: radial-gradient(2px 2px at 80px 60px, #fb4ea1, transparent), radial-gradient(1.5px 1.5px at 260px 200px, #1b8ee0, transparent);
+    background-size: 420px 360px;
+    animation-delay: -3s;
+    animation-duration: 5s;
+  }
+  @keyframes twinkle {
+    from {
+      opacity: 0.35;
     }
+    to {
+      opacity: 1;
+    }
+  }
 
-    h2{
-        font-size: 1rem;
-        color: #ffffff;
-        text-align: center;
-        color: #000000;
-        
+  .shooting {
+    position: absolute;
+    top: 12%;
+    left: 70%;
+    width: 120px;
+    height: 2px;
+    z-index: -1;
+    background: linear-gradient(90deg, #fff, transparent);
+    transform: rotate(-35deg);
+    opacity: 0;
+    animation: shoot 7s ease-in 1.5s infinite;
+  }
+  @keyframes shoot {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(-35deg);
     }
+    4% {
+      opacity: 1;
+    }
+    14%,
+    100% {
+      opacity: 0;
+      transform: translate(-420px, 300px) rotate(-35deg);
+    }
+  }
 
-    figure{
-        position: absolute;
-        top: 12px;
-        left: 5px;
-        width: 125px;
-        height: 75px;
-        padding-left: 25px;
-        animation: float 3s ease-in-out infinite;
-    }
+  .scene {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .hint {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
 
-    figure img{
-        width: 100%;
-        height: 100%;
-        display: block; 
+  /* 404: el 0 es un planeta y el astronauta flota entre los números */
+  .code {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2vw, 24px);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(6rem, 22vw, 14rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    margin-block: 8px 14px;
+  }
+  .code > span:not(.planet) {
+    background: var(--gradient);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 24px rgba(144, 53, 223, 0.35));
+  }
+  .planet {
+    position: relative;
+    width: 0.74em;
+    height: 0.74em;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #ff7ec0 0%, #9035df 52%, #2a1450 100%);
+    box-shadow: 0 0 60px rgba(144, 53, 223, 0.55), inset -14px -16px 30px rgba(0, 0, 0, 0.45);
+    animation: spin 40s linear infinite;
+  }
+  .planet i {
+    position: absolute;
+    left: -24%;
+    top: 40%;
+    width: 148%;
+    height: 22%;
+    border-radius: 50%;
+    border: 5px solid rgba(255, 209, 236, 0.75);
+    transform: rotate(-18deg);
+    box-shadow: 0 0 20px rgba(251, 78, 161, 0.4);
+  }
+  @keyframes spin {
+    to {
+      filter: hue-rotate(360deg);
     }
+  }
 
-    span{
-        position: absolute;
-        top: 85px;
-        color: #ffffff;
-        padding-left: 10px;
-        font-size: 0.90rem;
+  .floater {
+    position: absolute;
+    width: clamp(90px, 18vw, 170px);
+    right: -30%;
+    bottom: -22%;
+    animation: drift 9s ease-in-out infinite;
+    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
+  }
+  .floater :global(.astronaut) {
+    width: 100%;
+    height: auto;
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(-8deg);
     }
+    33% {
+      transform: translate(-18px, -22px) rotate(6deg);
+    }
+    66% {
+      transform: translate(10px, -10px) rotate(-3deg);
+    }
+  }
 
-    .back-container{
-        position: absolute;
-        top: 450px;
-        width: 95%;
-        color: #ffffff;
-        padding: 30px 10px;
-        text-align: center;
-        background-color: rgba(0,0,0,0.6);
-        border-radius: 10px;
-    }
+  h1 {
+    font-size: clamp(1.8rem, 4.6vw, 3rem);
+    font-weight: 800;
+    max-width: 22ch;
+  }
+  :global(.space .section-lead) {
+    margin-inline: auto;
+    max-width: 48ch;
+  }
+  :global(.nf-back) {
+    margin-top: 26px;
+  }
 
-    .back-container p:nth-child(2) {
-        padding-bottom: 20px;
+  @media (prefers-reduced-motion: reduce) {
+    .stars span,
+    .shooting,
+    .planet,
+    .floater {
+      animation: none;
     }
-
-    a{
-        cursor: pointer;
-        background-color: rgba(246, 246, 246, 0.214);
-        padding: 10px;
-        border-radius: 5px;
-        box-shadow: rgba(162, 162, 163, 0.432) 0px 7px 29px 0px;
-        color: #ffffff;
-        font-weight: 800;
-    }
-
-    a:hover {
-        background-color: rgba(39, 38, 38, 0.314);
-        box-shadow: rgba(225, 225, 225, 0.508) 0px 7px 29px 0px;
-    }
-
-    @media(min-height:600px){
-        .back-container{
-            top: 400px;
-        }
-    }
-
-    @media(min-width:768px){
-        .back-container{
-            width: 700px;
-            margin: 0 auto;
-            left: 50%; 
-            transform: translateX(-50%);
-            top: 600px;
-        }
-    }
-    @keyframes float {
-        0%, 100% {
-            transform: translateY(0); 
-        }
-        50% {
-            transform: translateY(-5px); 
-    }
-}
+  }
 </style>

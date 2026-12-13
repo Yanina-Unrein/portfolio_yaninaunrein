@@ -1,0 +1,88 @@
+---
+/**
+ * Estrellitas de cuatro puntas que titilan alrededor de un elemento.
+ * Usar dentro de un contenedor con `position: relative`.
+ */
+interface Star {
+  /** Posición en % dentro del contenedor. */
+  x: number;
+  y: number;
+  /** Tamaño en px. */
+  size: number;
+  color: 'pink' | 'violet' | 'blue' | 'white';
+  /** Retraso de la animación en segundos. */
+  delay: number;
+}
+
+interface Props {
+  stars?: Star[];
+}
+
+const DEFAULT: Star[] = [
+  { x: -4, y: 8, size: 30, color: 'pink', delay: 0 },
+  { x: 92, y: -2, size: 38, color: 'violet', delay: 0.6 },
+  { x: 100, y: 46, size: 20, color: 'white', delay: 1.2 },
+  { x: -8, y: 58, size: 22, color: 'blue', delay: 1.8 },
+  { x: 90, y: 92, size: 32, color: 'pink', delay: 0.9 },
+  { x: 8, y: 100, size: 18, color: 'white', delay: 2.4 },
+  { x: 48, y: -8, size: 16, color: 'blue', delay: 1.5 },
+];
+const { stars = DEFAULT } = Astro.props;
+---
+
+<div class="sparkles" aria-hidden="true">
+  {
+    stars.map((s) => (
+      <svg
+        class={`spark spark--${s.color}`}
+        viewBox="0 0 24 24"
+        style={`left:${s.x}%;top:${s.y}%;width:${s.size}px;height:${s.size}px;animation-delay:${s.delay}s`}
+      >
+        <path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="currentColor" />
+      </svg>
+    ))
+  }
+</div>
+
+<style is:global>
+  .sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .spark {
+    position: absolute;
+    translate: -50% -50%;
+    animation: spark-twinkle 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+  .spark--pink {
+    color: #ff3cac;
+  }
+  .spark--violet {
+    color: #9035df;
+  }
+  .spark--blue {
+    color: #1b8ee0;
+  }
+  .spark--white {
+    color: #fff;
+  }
+  @keyframes spark-twinkle {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: scale(0.6) rotate(0deg);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.1) rotate(45deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spark {
+      animation: none;
+      opacity: 0.8;
+    }
+  }
+</style>

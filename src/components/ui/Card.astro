@@ -1,0 +1,45 @@
+---
+/**
+ * Superficie con borde y spotlight que sigue al cursor.
+ * La clase `.card` es el gancho del script de Base.astro; `.reveal` el del IntersectionObserver.
+ */
+interface Props {
+  as?: 'div' | 'article' | 'li' | 'aside' | 'a';
+  href?: string;
+  reveal?: boolean;
+  /** Retraso de la animación reveal en ms. */
+  delay?: number;
+  class?: string;
+}
+const { as: Tag = 'div', reveal = false, delay, class: className, ...rest } = Astro.props;
+const style = reveal && delay ? `--d: ${delay}ms` : undefined;
+---
+
+<Tag class:list={['card', reveal && 'reveal', className]} style={style} {...rest}><slot /></Tag>
+
+<style is:global>
+  .card {
+    position: relative;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+    overflow: hidden;
+    isolation: isolate;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(251, 78, 161, 0.14), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card:hover {
+    border-color: var(--line-strong);
+  }
+  .card:hover::before {
+    opacity: 1;
+  }
+</style>

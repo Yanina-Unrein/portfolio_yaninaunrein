@@ -1,0 +1,80 @@
+---
+interface Props {
+  /** Nombre del campo (también usado para el id y el mensaje de error). */
+  name: string;
+  type?: 'text' | 'email' | 'textarea';
+  label: string;
+  placeholder?: string;
+  error: string;
+  autocomplete?: string;
+  /** El campo absorbe el alto sobrante del formulario (útil para textareas). */
+  grow?: boolean;
+}
+const { name, type = 'text', label, placeholder, error, autocomplete, grow = false } = Astro.props;
+const id = `cf-${name}`;
+---
+
+<div class:list={['field', { 'field--grow': grow }]}>
+  <label for={id}>{label}</label>
+  {
+    type === 'textarea' ? (
+      <textarea id={id} name={name} rows="4" placeholder={placeholder} required />
+    ) : (
+      <input id={id} name={name} type={type} autocomplete={autocomplete} placeholder={placeholder} required />
+    )
+  }
+  <p class="err" data-for={name} role="alert">{error}</p>
+</div>
+
+<style is:global>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .field--grow {
+    flex: 1;
+  }
+  .field--grow textarea {
+    flex: 1;
+    min-height: 150px;
+    resize: none;
+  }
+  .field label {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.035);
+    transition: border-color 0.2s, background 0.2s;
+    resize: vertical;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--faint);
+  }
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(251, 78, 161, 0.06);
+  }
+  .field input[aria-invalid='true'],
+  .field textarea[aria-invalid='true'] {
+    border-color: #f87171;
+  }
+  .err {
+    display: none;
+    font-size: 0.85rem;
+    color: #fca5a5;
+  }
+  .err.show {
+    display: block;
+  }
+</style>

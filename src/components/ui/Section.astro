@@ -1,0 +1,19 @@
+---
+import Container from './Container.astro';
+
+interface Props {
+  id?: string;
+  class?: string;
+}
+const { id, class: className } = Astro.props;
+---
+
+<section id={id} class:list={['section', className]}>
+  <Container><slot /></Container>
+</section>
+
+<style is:global>
+  .section {
+    padding-block: clamp(50px, 11vw, 70px);
+  }
+</style>

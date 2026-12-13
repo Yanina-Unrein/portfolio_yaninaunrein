@@ -1,0 +1,60 @@
+---
+import Card from '@/components/ui/Card.astro';
+import ChipList from '@/components/ui/ChipList.astro';
+import ProjectMedia from './ProjectMedia.astro';
+import { content, type Lang } from '@/data/content';
+import { pick, type Project } from '@/data/projects';
+import { projectHref } from '@/lib/i18n';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  delay?: number;
+}
+const { project, lang, delay = 0 } = Astro.props;
+const w = content[lang].work;
+---
+
+<Card as="article" class="project-tile" reveal delay={delay}>
+  <a class="link" href={projectHref(lang, project.slug)} aria-label={`${w.case}: ${project.title}`}>
+    <ProjectMedia project={project} />
+    <div class="body">
+      <div class="top">
+        <h4>{project.title}</h4>
+        {project.year && <span class="year">{project.year}</span>}
+      </div>
+      <p>{pick(project.tagline, lang)}</p>
+      <ChipList items={project.stack} limit={4} />
+    </div>
+  </a>
+</Card>
+
+<style is:global>
+  .project-tile .link {
+    display: block;
+  }
+  .project-tile .body {
+    padding: 22px 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .project-tile .top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .project-tile h4 {
+    font-size: 1.4rem;
+  }
+  .project-tile .year {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--faint);
+  }
+  .project-tile p {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+</style>

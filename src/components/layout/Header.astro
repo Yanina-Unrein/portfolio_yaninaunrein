@@ -1,0 +1,214 @@
+---
+import { content, type Lang } from '@/data/content';
+import { homeHref as homeHrefOf } from '@/lib/i18n';
+import Button from '@/components/ui/Button.astro';
+
+interface Props {
+  lang: Lang;
+  path: string;
+  home: boolean;
+}
+const { lang, path, home } = Astro.props;
+const c = content[lang];
+const homeHref = homeHrefOf(lang);
+const anchor = (id: string) => (home ? `#${id}` : `${homeHref}#${id}`);
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const otherHref = other === 'es' ? path : `/en${path === '/' ? '' : path}`;
+const links = [
+  { id: 'experiencia', label: c.nav.experience },
+  { id: 'proyectos', label: c.nav.work },
+  { id: 'stack', label: c.nav.stack },
+  { id: 'sobre-mi', label: c.nav.about },
+];
+---
+
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href={homeHref} aria-label="Yanina Unrein">
+      <span class="mark" aria-hidden="true">YU</span>
+      <span class="brand-name">Yanina Unrein</span>
+    </a>
+
+    <nav id="site-nav" class="nav" aria-label="Principal">
+      <ul>
+        {
+          links.map((l) => (
+            <li>
+              <a href={anchor(l.id)} data-section-link={home ? l.id : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="nav-actions">
+        <a class="lang" href={otherHref} hreflang={other} lang={other} aria-label={c.nav.switchLabel}>
+          {c.nav.switchTo}
+        </a>
+        <Button variant="primary" size="sm" href={anchor('contacto')}>{c.nav.cta}</Button>
+      </div>
+    </nav>
+
+    <button id="menu-btn" class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label={c.nav.menu}>
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: 14px var(--gutter);
+    pointer-events: none;
+  }
+  .bar {
+    pointer-events: auto;
+    max-width: var(--maxw);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 10px 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(19, 21, 26, 0.66);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--gradient);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .nav ul {
+    display: flex;
+    gap: 4px;
+  }
+  .nav li a {
+    display: block;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    color: var(--muted);
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav li a:hover,
+  .nav li a[aria-current='true'] {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .lang {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+  .lang:hover {
+    color: var(--text);
+  }
+  .menu-btn {
+    display: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+  }
+  .menu-btn span {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--text);
+    transition: transform 0.25s, top 0.25s;
+  }
+  .menu-btn span:nth-child(1) {
+    top: 17px;
+  }
+  .menu-btn span:nth-child(2) {
+    top: 23px;
+  }
+  .menu-btn[aria-expanded='true'] span:nth-child(1) {
+    top: 20px;
+    transform: rotate(45deg);
+  }
+  .menu-btn[aria-expanded='true'] span:nth-child(2) {
+    top: 20px;
+    transform: rotate(-45deg);
+  }
+
+  @media (max-width: 860px) {
+    .menu-btn {
+      display: block;
+    }
+    .nav {
+      position: absolute;
+      left: var(--gutter);
+      right: var(--gutter);
+      top: calc(100% - 4px);
+      pointer-events: auto;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: rgba(19, 21, 26, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+    }
+    .nav.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    .nav ul {
+      flex-direction: column;
+    }
+    .nav li a {
+      padding: 12px 14px;
+      font-size: 1.05rem;
+    }
+    .nav-actions {
+      justify-content: space-between;
+    }
+    .brand-name {
+      display: none;
+    }
+  }
+</style>

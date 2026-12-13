@@ -1,0 +1,51 @@
+---
+import Container from '@/components/ui/Container.astro';
+import { content, SITE, type Lang } from '@/data/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = content[lang];
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <Container class="row">
+    <p class="line">© {year} · {c.footer.line}</p>
+    <ul class="links">
+      <li><a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      <li><a href={`mailto:${SITE.email}`}>Email</a></li>
+      <li><a href="#main">{c.footer.top} ↑</a></li>
+    </ul>
+  </Container>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: 32px;
+  }
+  :global(.row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .line {
+    color: var(--faint);
+    font-size: 0.92rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .links a:hover {
+    color: var(--text);
+  }
+</style>

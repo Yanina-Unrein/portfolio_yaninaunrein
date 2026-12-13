@@ -1,0 +1,96 @@
+---
+/**
+ * Tarjeta de foto que gira sola (frente: foto, dorso: versión animada),
+ * con el borde de gradiente que corre, como en el portfolio original.
+ */
+interface Props {
+  /** Ancho CSS de la tarjeta */
+  width?: string;
+  /** Retraso inicial de la animación para no sincronizar varias tarjetas */
+  delay?: string;
+  label?: string;
+}
+const { width = 'clamp(220px, 26vw, 300px)', delay = '0s', label = 'Yanina Unrein' } = Astro.props;
+---
+
+<div class="flip" role="img" aria-label={label} style={`--w: ${width}; --delay: ${delay}`}>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="inner">
+    <img class="face front" src="/img/aboutMe.webp" alt="" decoding="async" width="899" height="1599" />
+    <img class="face back" src="/img/aboutMe-animated.webp" alt="" aria-hidden="true" decoding="async" width="1024" height="1536" />
+  </div>
+</div>
+
+<style>
+  .flip {
+    position: relative;
+    width: var(--w);
+    aspect-ratio: 2 / 3;
+    perspective: 1200px;
+    filter: drop-shadow(0 30px 60px rgba(144, 53, 223, 0.35));
+  }
+  /* Borde de gradiente que corre alrededor de la tarjeta */
+  .ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 36px;
+    padding: 3px;
+    background: linear-gradient(90deg, transparent 0%, #ff3cac 30%, #784ba0 50%, #2b86c5 70%, transparent 100%);
+    background-size: 200% 100%;
+    animation: dash 2.5s linear infinite;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: flip 6s ease-in-out infinite;
+    animation-delay: var(--delay);
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 30px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--surface);
+  }
+  .back {
+    transform: rotateY(180deg);
+  }
+  .flip:hover .inner {
+    animation-play-state: paused;
+  }
+  @keyframes dash {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes flip {
+    0%,
+    25%,
+    100% {
+      transform: rotateY(0deg);
+    }
+    50%,
+    75% {
+      transform: rotateY(180deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .inner,
+    .ring {
+      animation: none;
+    }
+  }
+</style>

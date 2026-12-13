@@ -1,0 +1,19 @@
+/* Tipografía de encabezados de sección, compartida por secciones y páginas. */
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+.section-title {
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+  max-width: 18ch;
+}
+.section-lead {
+  margin-top: 18px;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 1.125rem;
+}

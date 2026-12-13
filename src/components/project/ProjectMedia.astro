@@ -1,0 +1,50 @@
+---
+import ReportPreview from './ReportPreview.astro';
+import type { Project } from '@/data/projects';
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+}
+const { project, eager = false } = Astro.props;
+---
+
+<div class="media">
+  {
+    project.preview === 'report-app' ? (
+      <ReportPreview />
+    ) : project.image ? (
+      <img
+        src={project.image}
+        alt={`${project.title}`}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        width="1200"
+        height="750"
+      />
+    ) : null
+  }
+</div>
+
+<style>
+  .media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .media :global(img),
+  .media :global(svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  :global(a:hover) > .media :global(img),
+  :global(.card:hover) .media :global(img),
+  :global(.card:hover) .media :global(svg) {
+    transform: scale(1.035);
+  }
+</style>

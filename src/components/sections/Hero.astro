@@ -1,188 +1,218 @@
 ---
-import SocialButtons from "@/components/buttons/SocialButtons.astro";
-import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+import { content, SITE, type Lang } from '@/data/content';
+import Button from '@/components/ui/Button.astro';
+import Card from '@/components/ui/Card.astro';
+import Reveal from '@/components/ui/Reveal.astro';
 
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const h = content[lang].hero;
 ---
 
-<section id="hero" class="hero">
-  <div class="background">
-    <div class="container-title">
-        <span class="name" data-i18n="hero.text">{t('hero.text')} 
-            <span class="hand-icon">👋</span>
-        </span>
-        <h1 class="title-hero">FullStack</h1>
-        <h2 class="subtitle-hero">Developer</h2>
-        <span class="slogan-hero" data-i18n="hero.slogan">{t('hero.slogan')}</span>
-        <SocialButtons class="social-buttons" />
+<section class="hero" id="inicio">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+
+  <div class="wrap inner">
+    <div class="grid">
+      <div class="copy">
+        <p class="greeting reveal">
+          {h.greeting} <span class="hand" aria-hidden="true">👋</span>
+        </p>
+
+        <h1 class="title">
+          <span class="grad reveal" style="--d: 100ms">{h.title[0]}</span>
+          <span class="sub reveal" style="--d: 200ms">{h.title[1]}</span>
+        </h1>
+
+        <p class="role reveal" style="--d: 280ms">{h.eyebrow}</p>
+        <p class="lead reveal" style="--d: 360ms">{h.lead}</p>
+
+        <Reveal class="hero-cta" delay={440}>
+          <Button variant="primary" href="#proyectos" icon="arrow-down">{h.primary}</Button>
+          <Button variant="glass" href={SITE.cv[lang]} download>{h.secondary}</Button>
+        </Reveal>
+      </div>
+
     </div>
-    </div>
+
+    <dl class="metrics">
+      {
+        h.metrics.map((m, i) => (
+          <Card class="hero-metric" reveal delay={560 + i * 90}>
+            <dt>{m.value}</dt>
+            <dd>{m.label}</dd>
+          </Card>
+        ))
+      }
+    </dl>
+  </div>
 </section>
 
-<script type="module">
-    import { gsap } from 'https://cdn.skypack.dev/gsap';
-  
-    function initAnimation() {
-      gsap.set(['.name', '.title-hero', '.subtitle-hero', '.slogan-hero'], { y: 100, opacity: 0, visibility: 'hidden' });
-  
-      gsap.to(['.name', '.title-hero', '.subtitle-hero', '.slogan-hero'], {
-        opacity: 1,
-        y: 0,
-        visibility: 'visible',
-        ease: 'power3.out',
-        duration: 1.5,
-        stagger: 0.3,
-        delay: 0.2,
-      });
-    }
-  
-    document.addEventListener('DOMContentLoaded', initAnimation);
-</script>
-
 <style>
-    .hero {
-        position: relative;
-        width: 100%;
-        height: 900px; 
+  .hero {
+    padding-top: clamp(56px, 8vw, 104px);
+    padding-bottom: clamp(56px, 8vw, 96px);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  /* Imagen de fondo (la misma del portfolio original), bien visible */
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image: url('/img/hero-opacity.webp');
+    background-size: cover;
+    background-position: center 40%;
+    background-repeat: no-repeat;
+  }
+  @media (hover: hover) and (min-width: 900px) {
+    .bg {
+      background-attachment: fixed;
     }
-
-    .background {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        overflow: hidden;
-        position: relative;
-        background-attachment: fixed;
-        width: 100%; 
-        height: 900px; 
-        background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url("/img/hero-opacity.webp");
-        background-size: cover;
-        background-repeat: no-repeat;
-        background-position: center;
-        right: 0px;
-        left: 0px;
-        top: 0;
+  }
+  /* Velo: oscurece un poco para que el texto se lea y se funde con el fondo del sitio abajo */
+  .shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(55% 60% at 50% 38%, rgba(19, 21, 26, 0.7), transparent 72%),
+      radial-gradient(40% 50% at 50% 100%, rgba(144, 53, 223, 0.2), transparent 70%),
+      linear-gradient(180deg, rgba(19, 21, 26, 0.35) 0%, rgba(19, 21, 26, 0.25) 45%, var(--bg) 100%);
+  }
+  .grid {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    padding-block: clamp(24px, 5vw, 64px) 0;
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .greeting {
+    font-weight: 600;
+    font-size: 1.3rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .hand {
+    display: inline-block;
+    transform-origin: 70% 70%;
+    animation: wave 2.5s infinite;
+  }
+  .title {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    line-height: 0.98;
+  }
+  .grad {
+    font-size: clamp(3.4rem, 10.5vw, 8rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    background-image: linear-gradient(225deg, #ff3cac 0%, #9035df 50%, #1b8ee0 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: aurora 8s ease-in-out infinite alternate;
+    padding-bottom: 0.06em;
+    filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.45));
+  }
+  .sub {
+    font-size: clamp(2rem, 5.6vw, 3.5rem);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+  }
+  .role {
+    margin-top: 26px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ff7ec0;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.7);
+  }
+  .lead {
+    margin-top: 14px;
+    max-width: 58ch;
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    font-weight: 500;
+    color: #e6e8f2;
+    text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.7);
+  }
+  :global(.hero-cta) {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+  .metrics {
+    margin: clamp(44px, 6vw, 72px) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  :global(.hero-metric) {
+    padding: 22px 26px;
+    background: rgba(19, 21, 26, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  :global(.hero-metric) dt {
+    font-weight: 800;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    letter-spacing: -0.02em;
+  }
+  :global(.hero-metric) dd {
+    margin: 6px 0 0;
+    color: #b6bace;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  @keyframes aurora {
+    from {
+      background-position: 0% 50%;
     }
-
-    .container-title {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        position: relative;
-        z-index: 1;
-        padding: 10px;
-    }
-
-    h1 {
-        font-size: 4rem;
-        font-weight: 800;
-        background-color: #FF3CAC;
-        background-image: linear-gradient(225deg, #FF3CAC 0%, #9035df 50%, #1b8ee0 100%);
-        background-size: 200% auto;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        animation: aurora 8s ease-in-out infinite alternate;
-    }
-
-    h2 {
-        font-size: 2.5rem; 
-        font-weight: 800;
-        color: #ffffff; 
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-   }
-
-   .name{
-        color: #fff;
-        font-weight: 600;
-        font-size: 1.3rem;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-    }
-
-    .slogan-hero{
-        color: #fff;
-        font-weight: 600;
-        font-size: 1.3rem;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-        padding-top: 25px;
-        max-width: 546px;
-    }
-   
-    body.open h1, body.open h2, body.open .name,body.open .slogan-hero, body.open .social-buttons  {
-        display: none;
-    }
-
-
-   .hand-icon {
-        animation: wave  2.5s infinite;
-        transform-origin: 70% 70%;
-        display: inline-block;
-    }
-
-   @media(min-width:768px){
-    h1{
-        font-size: 5rem;
-        letter-spacing: -6px;
-    }
-    h2{
-        font-size: 3rem;
-    }
-    }
-
-   @media(min-width:1024px){
-    h1{
-        font-size: 8rem;
-        letter-spacing: -6px;
-    }
-    h2{
-        font-size: 3.5rem;
+    to {
+      background-position: 100% 50%;
     }
   }
   @keyframes wave {
-        0% {
-            transform: rotate(0deg);
-        }
-        10% {
-            transform: rotate(14deg);
-        }
-        20% {
-            transform: rotate(-8deg);
-        }
-        30% {
-            transform: rotate(14deg);
-        }
-        40% {
-            transform: rotate(-4deg);
-        }
-        50% {
-            transform: rotate(10deg);
-        }
-        60% {
-            transform: rotate(0deg);
-        }
-        100% {
-            transform: rotate(0deg);
-        }
+    0%,
+    60%,
+    100% {
+      transform: rotate(0);
     }
-    @keyframes aurora {
-        0% {
-            background-position: 0% 50%;
-        }
-        25% {
-            background-position: 50% 100%;
-        }
-        50% {
-            background-position: 100% 50%;
-        }
-        75% {
-            background-position: 50% 0%;
-        }
-        100% {
-            background-position: 0% 50%;
-        }
+    10%,
+    30% {
+      transform: rotate(14deg);
     }
+    20% {
+      transform: rotate(-8deg);
+    }
+    40% {
+      transform: rotate(-4deg);
+    }
+    50% {
+      transform: rotate(10deg);
+    }
+  }
+  @media (max-width: 860px) {
+    .metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grad,
+    .hand {
+      animation: none;
+    }
+  }
 </style>
